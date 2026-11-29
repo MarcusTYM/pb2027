@@ -579,7 +579,7 @@
 
     <!-- STEP 3: LIVE HOST DASHBOARD -->
     <div id="step3Dashboard" class="hidden">
-      
+
       <!-- LIVE COURTS -->
       <div class="section-title">Live Courts Control</div>
       <div class="courts-grid" id="liveCourtsGrid"></div>
@@ -617,7 +617,6 @@
     let isEditingRosterOnly = false;
     let editingTarget = null;
 
-    // Auto-verify PIN if stored in session
     if (hostPin) {
       socket.emit('verifyPin', hostPin, (res) => {
         if (res.ok) {
@@ -643,6 +642,19 @@
       });
     }
 
+    function getHostCourtSides(ac) {
+      const swapped = Boolean(ac.swappedSides);
+      return {
+        swapped,
+        leftTeamName: swapped ? ac.teamBName : ac.teamAName,
+        leftPair: swapped ? ac.pairB : ac.pairA,
+        leftScore: swapped ? Number(ac.scoreB || 0) : Number(ac.scoreA || 0),
+        rightTeamName: swapped ? ac.teamAName : ac.teamBName,
+        rightPair: swapped ? ac.pairA : ac.pairB,
+        rightScore: swapped ? Number(ac.scoreA || 0) : Number(ac.scoreB || 0)
+      };
+    }
+
     socket.on('initData', (state) => {
       appState = state;
       syncViewFromState();
@@ -655,14 +667,19 @@
       }
     });
 
-    socket.on('scoreUpdated', ({ courtId, scoreA, scoreB }) => {
-      const elA = document.getElementById(`court-${courtId}-scoreA`);
-      const elB = document.getElementById(`court-${courtId}-scoreB`);
-      if (elA) elA.innerText = scoreA;
-      if (elB) elB.innerText = scoreB;
+    socket.on('scoreUpdated', ({ courtId, scoreA, scoreB, leftScore, rightScore }) => {
+      const ac = appState && appState.activeCourts ? appState.activeCourts[courtId] : null;
+      if (ac) {
+        ac.scoreA = scoreA;
+        ac.scoreB = scoreB;
+        const sides = getHostCourtSides(ac);
+        const elLeft = document.getElementById(`court-${courtId}-scoreLeft`);
+        const elRight = document.getElementById(`court-${courtId}-scoreRight`);
+        if (elLeft) elLeft.innerText = typeof leftScore === 'number' ? leftScore : sides.leftScore;
+        if (elRight) elRight.innerText = typeof rightScore === 'number' ? rightScore : sides.rightScore;
+      }
     });
 
-    // Live Timers
     setInterval(() => {
       if (!appState || !appState.activeCourts) return;
       Object.keys(appState.activeCourts).forEach(cId => {
@@ -688,14 +705,12 @@
       document.getElementById('headerTitle').innerText = appState.config?.title || 'Team Pickleball Host';
 
       if (!appState.configured) {
-        // Show Step 1
         document.getElementById('step1Card').classList.remove('hidden');
         document.getElementById('step2Card').classList.add('hidden');
         document.getElementById('step3Dashboard').classList.add('hidden');
         document.getElementById('dashboardTopActions').classList.add('hidden');
         document.getElementById('headerSubtitle').innerText = 'Step 1: Configure tournament teams and pair count';
       } else {
-        // Show Step 3 Live Dashboard
         document.getElementById('step1Card').classList.add('hidden');
         document.getElementById('step2Card').classList.add('hidden');
         document.getElementById('step3Dashboard').classList.remove('hidden');
@@ -705,7 +720,6 @@
       }
     }
 
-    // STEP 1 -> STEP 2
     function goToStep2() {
       const numTeams = Math.max(2, Math.min(12, Number(document.getElementById('cfgNumTeams').value) || 4));
       const pairsPerTeam = Math.max(1, Math.min(10, Number(document.getElementById('cfgPairsPerTeam').value) || 5));
@@ -758,7 +772,7 @@
             <input type="text" id="team-name-${t}" value="${tName}" placeholder="Enter Team Name">
             <div style="margin-top:12px;">
               <label>Pairings (Player 1 / Player 2)</label>`;
-        
+
         for (let p = 0; p < pairsPerTeam; p++) {
           const pVal = existingTeams?.[t]?.pairs?.[p] || '';
           html += `
@@ -833,7 +847,6 @@
       }
     }
 
-    // RENDER DASHBOARD
     function renderDashboard() {
       renderCourts();
       renderStandings();
@@ -848,6 +861,7 @@
       courts.forEach(cId => {
         const ac = appState.activeCourts?.[cId];
         if (ac) {
+          const sides = getHostCourtSides(ac);
           html += `
             <div class="court-card">
               <div class="court-header">
@@ -856,22 +870,22 @@
               </div>
               <div class="court-matchup">
                 <div class="court-side">
-                  <div class="court-team-tag">${ac.teamAName}</div>
-                  <div class="court-pair-name">${ac.pairA}</div>
-                  <div class="court-score" id="court-${cId}-scoreA">${ac.scoreA}</div>
+                  <div class="court-team-tag">${sides.leftTeamName}</div>
+                  <div class="court-pair-name">${sides.leftPair}</div>
+                  <div class="court-score" id="court-${cId}-scoreLeft">${sides.leftScore}</div>
                   <div class="score-btns">
-                    <button class="btn-secondary btn-sm" onclick="changeCourtScore(${cId}, 'A', -1)">-1</button>
-                    <button class="btn-primary btn-sm" onclick="changeCourtScore(${cId}, 'A', 1)">+1</button>
+                    <button class="btn-secondary btn-sm" onclick="adjustHostCourtScore(${cId}, 'LEFT', -1)">-1</button>
+                    <button class="btn-primary btn-sm" onclick="adjustHostCourtScore(${cId}, 'LEFT', 1)">+1</button>
                   </div>
                 </div>
                 <div style="font-weight:900; color:var(--text-muted);">VS</div>
                 <div class="court-side">
-                  <div class="court-team-tag">${ac.teamBName}</div>
-                  <div class="court-pair-name">${ac.pairB}</div>
-                  <div class="court-score" id="court-${cId}-scoreB">${ac.scoreB}</div>
+                  <div class="court-team-tag">${sides.rightTeamName}</div>
+                  <div class="court-pair-name">${sides.rightPair}</div>
+                  <div class="court-score" id="court-${cId}-scoreRight">${sides.rightScore}</div>
                   <div class="score-btns">
-                    <button class="btn-secondary btn-sm" onclick="changeCourtScore(${cId}, 'B', -1)">-1</button>
-                    <button class="btn-primary btn-sm" onclick="changeCourtScore(${cId}, 'B', 1)">+1</button>
+                    <button class="btn-secondary btn-sm" onclick="adjustHostCourtScore(${cId}, 'RIGHT', -1)">-1</button>
+                    <button class="btn-primary btn-sm" onclick="adjustHostCourtScore(${cId}, 'RIGHT', 1)">+1</button>
                   </div>
                 </div>
               </div>
@@ -902,12 +916,19 @@
       container.innerHTML = html;
     }
 
-    function changeCourtScore(courtId, side, delta) {
-      const ac = appState.activeCourts?.[courtId];
+    function adjustHostCourtScore(courtId, side, delta) {
+      const ac = appState?.activeCourts?.[courtId];
       if (!ac) return;
-      const newA = side === 'A' ? Math.max(0, ac.scoreA + delta) : ac.scoreA;
-      const newB = side === 'B' ? Math.max(0, ac.scoreB + delta) : ac.scoreB;
-      socket.emit('updateCourtScore', { courtId, scoreA: newA, scoreB: newB });
+
+      const sides = getHostCourtSides(ac);
+      const nextLeft = side === 'LEFT' ? Math.max(0, sides.leftScore + delta) : sides.leftScore;
+      const nextRight = side === 'RIGHT' ? Math.max(0, sides.rightScore + delta) : sides.rightScore;
+
+      socket.emit('updateCourtScore', {
+        courtId: Number(courtId),
+        leftScore: nextLeft,
+        rightScore: nextRight
+      });
     }
 
     function finishCourt(courtId) {
