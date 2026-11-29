@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sanmina Plant 2 Pickleball tournament 2027 - Matches</title>
+  <title>Sanmina Plant 2 Pickleball Tournament 2027 - Matches</title>
   <link rel="icon" type="image/jpeg" href="favicon.jpg">
   <style>
     :root {
       --primary-red: #e1251b;
       --primary-red-hover: #c51d14;
-      --dark-bg: #0f172a;
-      --card-bg: #1e293b;
-      --card-alt: #162032;
-      --border-color: #334155;
+      --dark-bg: #141416;
+      --card-bg: #1e1e22;
+      --card-alt: #18181b;
+      --border-color: #323238;
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-muted: #a1a1aa;
       --green: #22c55e;
       --amber: #f59e0b;
       --blue: #38bdf8;
@@ -90,13 +90,13 @@
 
     .nav-btn {
       text-decoration: none;
-      background: #334155;
+      background: #2c2c32;
       color: #f8fafc;
       font-size: 12px;
       font-weight: 800;
       padding: 8px 14px;
       border-radius: 8px;
-      border: 1px solid #475569;
+      border: 1px solid #3f3f46;
     }
 
     .nav-btn.active {
@@ -234,8 +234,8 @@
     }
 
     .pill-pending {
-      background: #334155;
-      color: #cbd5e1;
+      background: #2c2c32;
+      color: #d4d4d8;
       padding: 3px 9px;
       border-radius: 999px;
     }
@@ -291,7 +291,7 @@
       font-size: 11px;
       color: var(--text-muted);
       padding-top: 6px;
-      border-top: 1px solid rgba(51, 65, 85, 0.6);
+      border-top: 1px solid rgba(63, 63, 70, 0.6);
     }
 
     .court-tag {
@@ -321,7 +321,7 @@
           <img src="logo.png" alt="Sanmina Logo" onerror="this.style.display='none'">
         </div>
         <div>
-          <h1 id="eventTitle">Sanmina Plant 2 Pickleball tournament 2027 • Matches</h1>
+          <h1 id="eventTitle">Sanmina Plant 2 Pickleball Tournament 2027 • Matches</h1>
           <div class="header-sub" id="eventSub">Find your team ties, pair matchups & live court status</div>
         </div>
       </div>
@@ -404,7 +404,7 @@
     function renderAll() {
       if (!appState) return;
 
-      document.getElementById('eventTitle').innerText = 'Sanmina Plant 2 Pickleball tournament 2027 • Matches';
+      document.getElementById('eventTitle').innerText = 'Sanmina Plant 2 Pickleball Tournament 2027 • Matches';
 
       if (!appState.configured) {
         document.getElementById('unconfiguredBox').classList.remove('hidden');
