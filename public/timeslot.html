@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Player Matches & Schedule - Team Pickleball Challenge</title>
+  <title>Sanmina Plant 2 Pickleball tournament 2027 - Matches</title>
   <link rel="icon" type="image/jpeg" href="favicon.jpg">
   <style>
     :root {
       --primary-red: #e1251b;
+      --primary-red-hover: #c51d14;
       --dark-bg: #0f172a;
       --card-bg: #1e293b;
       --card-alt: #162032;
@@ -38,6 +39,7 @@
     .header {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
+      border-top: 4px solid var(--primary-red);
       border-radius: 14px;
       padding: 14px 20px;
       display: flex;
@@ -174,7 +176,7 @@
 
     input:focus, select:focus {
       outline: none;
-      border-color: var(--blue);
+      border-color: var(--primary-red);
     }
 
     /* MATCH LIST */
@@ -187,7 +189,7 @@
     .match-item {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
-      border-left: 4px solid #475569;
+      border-left: 4px solid var(--primary-red);
       border-radius: 12px;
       padding: 14px 16px;
       display: flex;
@@ -257,7 +259,7 @@
       font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
-      color: var(--blue);
+      color: #f87171;
       margin-bottom: 3px;
     }
 
@@ -294,7 +296,7 @@
 
     .court-tag {
       font-weight: 800;
-      color: #fbbf24;
+      color: var(--amber);
     }
 
     .empty-state {
@@ -319,8 +321,8 @@
           <img src="logo.png" alt="Sanmina Logo" onerror="this.style.display='none'">
         </div>
         <div>
-          <h1 id="eventTitle">Player Matches & Schedule</h1>
-          <div class="header-sub" id="eventSub">Find your team ties, pair matchups & court assignments</div>
+          <h1 id="eventTitle">Sanmina Plant 2 Pickleball tournament 2027 • Matches</h1>
+          <div class="header-sub" id="eventSub">Find your team ties, pair matchups & live court status</div>
         </div>
       </div>
       <div class="header-right">
@@ -402,9 +404,10 @@
     function renderAll() {
       if (!appState) return;
 
-      if (appState.config && appState.config.title) {
-        document.getElementById('eventTitle').innerText = `${appState.config.title} • Matches`;
-      }
+      const title = (appState.config && appState.config.title)
+        ? appState.config.title
+        : 'Sanmina Plant 2 Pickleball tournament 2027';
+      document.getElementById('eventTitle').innerText = `${title} • Matches`;
 
       if (!appState.configured) {
         document.getElementById('unconfiguredBox').classList.remove('hidden');
@@ -414,8 +417,7 @@
 
       document.getElementById('unconfiguredBox').classList.add('hidden');
       document.getElementById('scheduleWrap').classList.remove('hidden');
-      document.getElementById('eventSub').innerText =
-        `${appState.config.numTeams} Teams • ${appState.config.pairsPerTeam} Pairs/Team • Courts ${appState.config.courts.join(', ')}`;
+      document.getElementById('eventSub').innerText = 'Find your team ties, pair matchups & live court status';
 
       renderTeamChips();
       populateRoundFilter();
