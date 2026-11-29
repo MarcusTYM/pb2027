@@ -375,6 +375,28 @@ io.on('connection', (socket) => {
     io.emit('stateUpdated', state);
   });
 
+  // Swap Left/Right Sides (Teams, Pairs, and Scores) on Active Court
+  socket.on('swapCourtSides', ({ courtId }) => {
+    const ac = state.activeCourts[courtId];
+    if (!ac) return;
+
+    [ac.teamAId, ac.teamBId] = [ac.teamBId, ac.teamAId];
+    [ac.teamAName, ac.teamBName] = [ac.teamBName, ac.teamAName];
+    [ac.pairA, ac.pairB] = [ac.pairB, ac.pairA];
+    [ac.scoreA, ac.scoreB] = [ac.scoreB, ac.scoreA];
+
+    const tie = state.ties.find(t => t.id === ac.tieId);
+    const sub = tie?.subMatches.find(s => s.subId === ac.subId);
+    if (sub) {
+      [sub.pairA, sub.pairB] = [sub.pairB, sub.pairA];
+      [sub.scoreA, sub.scoreB] = [sub.scoreB, sub.scoreA];
+    }
+
+    recalculateStandings();
+    saveState();
+    io.emit('stateUpdated', state);
+  });
+
   // Timer Pause / Resume
   socket.on('toggleCourtTimer', ({ courtId }) => {
     const ac = state.activeCourts[courtId];
