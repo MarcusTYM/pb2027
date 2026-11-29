@@ -310,16 +310,48 @@
       grid-column: 1 / -1;
     }
 
+    /* FLOATING BACK TO TOP BUTTON */
+    .floating-top-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 250;
+      background: var(--primary-red);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+    }
+
+    .floating-top-btn.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .floating-top-btn:hover {
+      background: var(--primary-red-hover);
+    }
+
     /* FOOTER */
     .footer {
       margin-top: 28px;
-      padding: 18px 12px 10px 12px;
+      padding: 18px 12px 14px 12px;
       border-top: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       text-align: center;
     }
 
@@ -391,15 +423,36 @@
     <footer class="footer">
       <img src="clublogo.png" alt="Sanmina Plant 2 Pickleball Club Logo" class="club-logo" onerror="this.style.display='none'">
       <div class="copyright-text">2026 Sanmina Plant 2 Pickleball Club. All Rights Reserved.</div>
-      <button type="button" class="nav-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑ Back to Top</button>
     </footer>
   </div>
+
+  <!-- FLOATING BACK TO TOP BUTTON -->
+  <button type="button" class="floating-top-btn" id="floatingTopBtn" onclick="scrollToTop()" aria-label="Back to top">
+    ↑ Top
+  </button>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
     let appState = null;
     let selectedTeamId = 'all';
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateFloatingTopButton() {
+      const btn = document.getElementById('floatingTopBtn');
+      if (!btn) return;
+      if (window.scrollY > 220) {
+        btn.classList.add('visible');
+      } else {
+        btn.classList.remove('visible');
+      }
+    }
+
+    window.addEventListener('scroll', updateFloatingTopButton, { passive: true });
+    updateFloatingTopButton();
 
     function selectTeam(teamId) {
       selectedTeamId = teamId;
