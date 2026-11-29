@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Host Control & Setup - Team Pickleball Challenge</title>
+  <link rel="icon" type="image/jpeg" href="favicon.jpg">
+  <style>
+    :root {
+      --primary-red: #e1251b;
+      --dark-bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-alt: #162032;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: var(--dark-bg);
+      color: var(--text-main);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-bg);
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-box {
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-box img {
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 800;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* BUTTONS & INPUTS */
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary { background: var(--primary-red); color: white; }
+    .btn-primary:hover { background: #c81e15; }
+    .btn-success { background: var(--green); color: #052e16; }
+    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-warning { background: var(--amber); color: #1e293b; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); }
+    .btn-outline:hover { border-color: #94a3b8; color: white; }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+    input, select {
+      background: var(--dark-bg);
+      border: 1px solid var(--border-color);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* STEP WIZARD CARDS */
+    .wizard-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 24px;
+      max-width: 900px;
+      margin: 20px auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: rgba(225, 37, 27, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(225, 37, 27, 0.4);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+
+    .teams-setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .team-setup-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border-color);
+      border-top: 3px solid var(--primary-red);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .pair-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pair-tag {
+      background: #334155;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 6px;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    /* SECTION HEADERS */
+    .section-title {
+      color: #f87171;
+      font-size: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-left: 4px solid var(--primary-red);
+      padding-left: 10px;
+      margin: 26px 0 12px 0;
+    }
+
+    /* LIVE COURTS GRID */
+    .courts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .court-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--primary-red);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .court-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .court-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .timer-pill {
+      background: var(--dark-bg);
+      border: 1px solid var(--border-color);
+      color: var(--blue);
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+
+    .court-matchup {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .court-side {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .court-team-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #f87171;
+      text-transform: uppercase;
+    }
+
+    .court-pair-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 4px 0;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+
+    .court-score {
+      font-size: 36px;
+      font-weight: 900;
+      color: white;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-btns {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* STANDINGS TABLE */
+    .card-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--primary-red);
+      color: white;
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    td:nth-child(2), th:nth-child(2) { text-align: left; }
+    tr:nth-child(even) { background: var(--card-alt); }
+
+    /* TEAM TIES CARDS */
+    .ties-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .ties-grid { grid-template-columns: 1fr; }
+    }
+
+    .tie-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .tie-header {
+      background: var(--card-alt);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tie-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .tie-scoreboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tie-team-name {
+      font-size: 15px;
+      font-weight: 800;
+      flex: 1;
+    }
+
+    .tie-scores-box {
+      text-align: center;
+      background: var(--dark-bg);
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .tie-match-score {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    .tie-cum-points {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-top: 2px;
+    }
+
+    .submatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+
+    .submatch-row:last-child { border-bottom: none; }
+
+    .sub-info {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .sub-pair-badge {
+      display: inline-block;
+      background: #334155;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
+    .sub-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .status-live { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .status-done { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+
+    /* PIN LOCK OVERLAY */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- PIN PROTECTION MODAL -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <h2 style="margin-top:0;">🔒 Host Access</h2>
+      <p style="color: var(--text-muted); font-size: 13px;">Enter Host PIN to manage setup, courts, and scores.</p>
+      <input type="password" id="pinInput" placeholder="Enter PIN (default: 2026)" style="text-align:center; font-size:18px; letter-spacing:4px; margin: 12px 0;" onkeydown="if(event.key==='Enter') unlockHost()">
+      <div id="pinError" style="color:#f87171; font-size:12px; margin-bottom:10px;" class="hidden">Incorrect PIN</div>
+      <button class="btn-primary" style="width:100%;" onclick="unlockHost()">Unlock Dashboard</button>
+    </div>
+  </div>
+
+  <!-- DIRECT SCORE EDIT MODAL -->
+  <div class="modal-backdrop hidden" id="editMatchModal">
+    <div class="modal-box" style="text-align:left;">
+      <h3 style="margin-top:0;">Edit Match Result</h3>
+      <p id="editMatchLabel" style="font-size:12px; color:var(--text-muted);"></p>
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr; margin: 12px 0;">
+        <div>
+          <label id="editTeamALabel">Team A Score</label>
+          <input type="number" id="editScoreA" min="0">
+        </div>
+        <div>
+          <label id="editTeamBLabel">Team B Score</label>
+          <input type="number" id="editScoreB" min="0">
+        </div>
+      </div>
+      <label>Match Status</label>
+      <select id="editMatchStatus" style="margin-bottom:16px;">
+        <option value="pending">Pending</option>
+        <option value="live">Live</option>
+        <option value="completed">Completed</option>
+      </select>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+        <button class="btn-success" onclick="saveDirectEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- TOP HEADER -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="logo-box">
+          <img src="logo.png" alt="Sanmina Logo" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <h1 id="headerTitle">Team Pickleball Host Setup</h1>
+          <span style="font-size:12px; color:var(--text-muted);" id="headerSubtitle">Configure teams, pairs, and live courts</span>
+        </div>
+      </div>
+      <div class="topbar-actions hidden" id="dashboardTopActions">
+        <button class="btn-secondary" onclick="openEditRoster()">✏️ Edit Player Names</button>
+        <button class="btn-outline" onclick="confirmFullReset()">⚠️ Reset Setup</button>
+      </div>
+    </div>
+
+    <!-- STEP 1: STRUCTURE CONFIGURATION -->
+    <div class="wizard-card" id="step1Card">
+      <span class="step-badge">Step 1 of 2 • Format Configuration</span>
+      <h2 style="margin: 4px 0 8px 0;">Configure Teams & Pairs</h2>
+      <p style="color: var(--text-muted); font-size: 13px; margin-top: 0;">
+        Define how many teams and pairs per team are competing before entering player names.
+      </p>
+
+      <div class="form-grid">
+        <div style="grid-column: 1 / -1;">
+          <label>Tournament Title</label>
+          <input type="text" id="cfgTitle" value="Sanmina Team Pickleball Challenge 2026">
+        </div>
+        <div>
+          <label>Total Teams</label>
+          <input type="number" id="cfgNumTeams" value="4" min="2" max="12">
+        </div>
+        <div>
+          <label>Pairs Per Team</label>
+          <input type="number" id="cfgPairsPerTeam" value="5" min="1" max="10">
+        </div>
+        <div>
+          <label>Court Numbers (comma-separated)</label>
+          <input type="text" id="cfgCourts" value="4, 5, 6">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+        <button class="btn-primary" onclick="goToStep2()">Next: Enter Team & Player Names →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: TEAM & PLAYER ROSTER ENTRY -->
+    <div class="wizard-card hidden" id="step2Card" style="max-width: 1150px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <span class="step-badge" id="step2Badge">Step 2 of 2 • Roster Entry</span>
+          <h2 style="margin: 4px 0;">Enter Team & Pair Names</h2>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary btn-sm" onclick="autoFillTestRoster()">⚡ Auto-Fill Test Names</button>
+          <button class="btn-outline btn-sm" id="btnBackToStep1" onclick="backToStep1()">← Back to Structure</button>
+        </div>
+      </div>
+
+      <div class="teams-setup-grid" id="teamsRosterGrid"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+        <button class="btn-outline hidden" id="btnCancelRosterEdit" onclick="cancelRosterEdit()">Cancel</button>
+        <button class="btn-success" id="btnSaveRoster" onclick="submitRosterSetup()">✅ Save & Open Host Dashboard</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: LIVE HOST DASHBOARD -->
+    <div id="step3Dashboard" class="hidden">
+      
+      <!-- LIVE COURTS -->
+      <div class="section-title">Live Courts Control</div>
+      <div class="courts-grid" id="liveCourtsGrid"></div>
+
+      <!-- TEAM STANDINGS -->
+      <div class="section-title">Team Standings (Best of 5 + Cumulative Points)</div>
+      <div class="card-panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Team Name</th>
+              <th>Ties Played</th>
+              <th>Tie W - L</th>
+              <th>Pair Matches W - L</th>
+              <th>Total Points (PF / PA)</th>
+              <th>Point Diff</th>
+            </tr>
+          </thead>
+          <tbody id="standingsTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- TEAM TIES & SUB-MATCHES -->
+      <div class="section-title">Team Ties & Sub-Match Assignments</div>
+      <div class="ties-grid" id="tiesContainer"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let appState = null;
+    let hostPin = sessionStorage.getItem('pickleball_host_pin') || '';
+    let isEditingRosterOnly = false;
+    let editingTarget = null;
+
+    // Auto-verify PIN if stored in session
+    if (hostPin) {
+      socket.emit('verifyPin', hostPin, (res) => {
+        if (res.ok) {
+          document.getElementById('pinModal').classList.add('hidden');
+        } else {
+          sessionStorage.removeItem('pickleball_host_pin');
+          hostPin = '';
+        }
+      });
+    }
+
+    function unlockHost() {
+      const val = document.getElementById('pinInput').value;
+      socket.emit('verifyPin', val, (res) => {
+        if (res.ok) {
+          hostPin = val;
+          sessionStorage.setItem('pickleball_host_pin', val);
+          document.getElementById('pinModal').classList.add('hidden');
+          document.getElementById('pinError').classList.add('hidden');
+        } else {
+          document.getElementById('pinError').classList.remove('hidden');
+        }
+      });
+    }
+
+    socket.on('initData', (state) => {
+      appState = state;
+      syncViewFromState();
+    });
+
+    socket.on('stateUpdated', (state) => {
+      appState = state;
+      if (!isEditingRosterOnly) {
+        syncViewFromState();
+      }
+    });
+
+    socket.on('scoreUpdated', ({ courtId, scoreA, scoreB }) => {
+      const elA = document.getElementById(`court-${courtId}-scoreA`);
+      const elB = document.getElementById(`court-${courtId}-scoreB`);
+      if (elA) elA.innerText = scoreA;
+      if (elB) elB.innerText = scoreB;
+    });
+
+    // Live Timers
+    setInterval(() => {
+      if (!appState || !appState.activeCourts) return;
+      Object.keys(appState.activeCourts).forEach(cId => {
+        const ac = appState.activeCourts[cId];
+        if (ac) {
+          const el = document.getElementById(`court-${cId}-timer`);
+          if (el) {
+            let secs = ac.elapsedTime || 0;
+            if (!ac.isPaused && ac.startedAt) {
+              secs += Math.floor((Date.now() - ac.startedAt) / 1000);
+            }
+            const m = String(Math.floor(secs / 60)).padStart(2, '0');
+            const s = String(secs % 60).padStart(2, '0');
+            el.innerText = ac.isPaused ? `⏸ ${m}:${s}` : `⏱ ${m}:${s}`;
+          }
+        }
+      });
+    }, 1000);
+
+    function syncViewFromState() {
+      if (!appState) return;
+
+      document.getElementById('headerTitle').innerText = appState.config?.title || 'Team Pickleball Host';
+
+      if (!appState.configured) {
+        // Show Step 1
+        document.getElementById('step1Card').classList.remove('hidden');
+        document.getElementById('step2Card').classList.add('hidden');
+        document.getElementById('step3Dashboard').classList.add('hidden');
+        document.getElementById('dashboardTopActions').classList.add('hidden');
+        document.getElementById('headerSubtitle').innerText = 'Step 1: Configure tournament teams and pair count';
+      } else {
+        // Show Step 3 Live Dashboard
+        document.getElementById('step1Card').classList.add('hidden');
+        document.getElementById('step2Card').classList.add('hidden');
+        document.getElementById('step3Dashboard').classList.remove('hidden');
+        document.getElementById('dashboardTopActions').classList.remove('hidden');
+        document.getElementById('headerSubtitle').innerText = `${appState.config.numTeams} Teams • ${appState.config.pairsPerTeam} Pairs/Team • Courts ${appState.config.courts.join(', ')}`;
+        renderDashboard();
+      }
+    }
+
+    // STEP 1 -> STEP 2
+    function goToStep2() {
+      const numTeams = Math.max(2, Math.min(12, Number(document.getElementById('cfgNumTeams').value) || 4));
+      const pairsPerTeam = Math.max(1, Math.min(10, Number(document.getElementById('cfgPairsPerTeam').value) || 5));
+
+      isEditingRosterOnly = false;
+      document.getElementById('step2Badge').innerText = 'Step 2 of 2 • Roster Entry';
+      document.getElementById('btnBackToStep1').classList.remove('hidden');
+      document.getElementById('btnCancelRosterEdit').classList.add('hidden');
+      document.getElementById('btnSaveRoster').innerText = '✅ Save & Generate Schedule';
+
+      buildRosterInputs(numTeams, pairsPerTeam, null);
+
+      document.getElementById('step1Card').classList.add('hidden');
+      document.getElementById('step2Card').classList.remove('hidden');
+    }
+
+    function backToStep1() {
+      document.getElementById('step2Card').classList.add('hidden');
+      document.getElementById('step1Card').classList.remove('hidden');
+    }
+
+    function openEditRoster() {
+      isEditingRosterOnly = true;
+      document.getElementById('step2Badge').innerText = 'Edit Roster Mode';
+      document.getElementById('btnBackToStep1').classList.add('hidden');
+      document.getElementById('btnCancelRosterEdit').classList.remove('hidden');
+      document.getElementById('btnSaveRoster').innerText = '💾 Update Player Names';
+
+      buildRosterInputs(appState.config.numTeams, appState.config.pairsPerTeam, appState.teams);
+
+      document.getElementById('step3Dashboard').classList.add('hidden');
+      document.getElementById('step2Card').classList.remove('hidden');
+    }
+
+    function cancelRosterEdit() {
+      isEditingRosterOnly = false;
+      syncViewFromState();
+    }
+
+    function buildRosterInputs(numTeams, pairsPerTeam, existingTeams) {
+      const grid = document.getElementById('teamsRosterGrid');
+      const defaultTeamNames = ['Team Red', 'Team Blue', 'Team Green', 'Team Yellow', 'Team Orange', 'Team Purple'];
+      let html = '';
+
+      for (let t = 0; t < numTeams; t++) {
+        const tName = existingTeams?.[t]?.name || defaultTeamNames[t] || `Team ${t + 1}`;
+        html += `
+          <div class="team-setup-box">
+            <label>Team ${t + 1} Name</label>
+            <input type="text" id="team-name-${t}" value="${tName}" placeholder="Enter Team Name">
+            <div style="margin-top:12px;">
+              <label>Pairings (Player 1 / Player 2)</label>`;
+        
+        for (let p = 0; p < pairsPerTeam; p++) {
+          const pVal = existingTeams?.[t]?.pairs?.[p] || '';
+          html += `
+            <div class="pair-input-row">
+              <span class="pair-tag">P${p + 1}</span>
+              <input type="text" id="team-${t}-pair-${p}" value="${pVal}" placeholder="Player A / Player B">
+            </div>`;
+        }
+        html += `</div></div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function autoFillTestRoster() {
+      const numTeams = isEditingRosterOnly ? appState.config.numTeams : Number(document.getElementById('cfgNumTeams').value);
+      const pairsPerTeam = isEditingRosterOnly ? appState.config.pairsPerTeam : Number(document.getElementById('cfgPairsPerTeam').value);
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+      for (let t = 0; t < numTeams; t++) {
+        const teamInput = document.getElementById(`team-name-${t}`);
+        if (teamInput && !teamInput.value.trim()) teamInput.value = `Team ${letters[t] || t + 1}`;
+        for (let p = 0; p < pairsPerTeam; p++) {
+          const pairInput = document.getElementById(`team-${t}-pair-${p}`);
+          if (pairInput) {
+            pairInput.value = `${letters[t] || 'T'}${p + 1}-Player 1 / ${letters[t] || 'T'}${p + 1}-Player 2`;
+          }
+        }
+      }
+    }
+
+    function submitRosterSetup() {
+      const numTeams = isEditingRosterOnly ? appState.config.numTeams : Number(document.getElementById('cfgNumTeams').value);
+      const pairsPerTeam = isEditingRosterOnly ? appState.config.pairsPerTeam : Number(document.getElementById('cfgPairsPerTeam').value);
+
+      const teams = [];
+      for (let t = 0; t < numTeams; t++) {
+        const name = document.getElementById(`team-name-${t}`).value.trim() || `Team ${t + 1}`;
+        const pairs = [];
+        for (let p = 0; p < pairsPerTeam; p++) {
+          pairs.push(document.getElementById(`team-${t}-pair-${p}`).value.trim() || `Pair ${p + 1}`);
+        }
+        teams.push({ name, pairs });
+      }
+
+      if (isEditingRosterOnly) {
+        socket.emit('updateRosterOnly', { pin: hostPin, teams }, (res) => {
+          if (res.ok) {
+            isEditingRosterOnly = false;
+            syncViewFromState();
+          } else {
+            alert(res.error || 'Failed to update roster');
+          }
+        });
+      } else {
+        const title = document.getElementById('cfgTitle').value.trim() || 'Sanmina Team Pickleball Challenge 2026';
+        const courtsRaw = document.getElementById('cfgCourts').value;
+        const courts = courtsRaw.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
+
+        socket.emit('setupTournament', {
+          pin: hostPin,
+          config: { title, numTeams, pairsPerTeam, courts: courts.length ? courts : [4, 5, 6] },
+          teams
+        }, (res) => {
+          if (!res.ok) alert(res.error || 'Setup failed');
+        });
+      }
+    }
+
+    function confirmFullReset() {
+      if (confirm('⚠️ WARNING: This will delete all current match scores, standings, and return to Step 1 setup. Continue?')) {
+        socket.emit('resetTournament', { pin: hostPin });
+      }
+    }
+
+    // RENDER DASHBOARD
+    function renderDashboard() {
+      renderCourts();
+      renderStandings();
+      renderTies();
+    }
+
+    function renderCourts() {
+      const container = document.getElementById('liveCourtsGrid');
+      const courts = appState.config.courts || [4, 5, 6];
+      let html = '';
+
+      courts.forEach(cId => {
+        const ac = appState.activeCourts?.[cId];
+        if (ac) {
+          html += `
+            <div class="court-card">
+              <div class="court-header">
+                <span class="court-title">Court ${cId} • ${ac.pairLabel} (R${ac.round})</span>
+                <span class="timer-pill" id="court-${cId}-timer">⏱ 00:00</span>
+              </div>
+              <div class="court-matchup">
+                <div class="court-side">
+                  <div class="court-team-tag">${ac.teamAName}</div>
+                  <div class="court-pair-name">${ac.pairA}</div>
+                  <div class="court-score" id="court-${cId}-scoreA">${ac.scoreA}</div>
+                  <div class="score-btns">
+                    <button class="btn-secondary btn-sm" onclick="changeCourtScore(${cId}, 'A', -1)">-1</button>
+                    <button class="btn-primary btn-sm" onclick="changeCourtScore(${cId}, 'A', 1)">+1</button>
+                  </div>
+                </div>
+                <div style="font-weight:900; color:var(--text-muted);">VS</div>
+                <div class="court-side">
+                  <div class="court-team-tag">${ac.teamBName}</div>
+                  <div class="court-pair-name">${ac.pairB}</div>
+                  <div class="court-score" id="court-${cId}-scoreB">${ac.scoreB}</div>
+                  <div class="score-btns">
+                    <button class="btn-secondary btn-sm" onclick="changeCourtScore(${cId}, 'B', -1)">-1</button>
+                    <button class="btn-primary btn-sm" onclick="changeCourtScore(${cId}, 'B', 1)">+1</button>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:14px; border-top:1px solid var(--border-color); padding-top:12px;">
+                <button class="btn-warning btn-sm" style="flex:1;" onclick="socket.emit('toggleCourtTimer', { courtId: ${cId} })">
+                  ${ac.isPaused ? '▶ Resume' : '⏸ Pause'}
+                </button>
+                <button class="btn-success btn-sm" style="flex:1.4;" onclick="finishCourt(${cId})">
+                  ✔ Finish Match
+                </button>
+                <button class="btn-outline btn-sm" onclick="clearCourt(${cId})" title="Remove from court">✕</button>
+              </div>
+            </div>`;
+        } else {
+          html += `
+            <div class="court-card" style="opacity:0.75;">
+              <div class="court-header">
+                <span class="court-title">Court ${cId}</span>
+                <span style="font-size:11px; color:var(--green); font-weight:700;">AVAILABLE</span>
+              </div>
+              <div style="text-align:center; padding: 36px 10px; color: var(--text-muted); font-size: 13px;">
+                Assign any match below to Court ${cId}
+              </div>
+            </div>`;
+        }
+      });
+
+      container.innerHTML = html;
+    }
+
+    function changeCourtScore(courtId, side, delta) {
+      const ac = appState.activeCourts?.[courtId];
+      if (!ac) return;
+      const newA = side === 'A' ? Math.max(0, ac.scoreA + delta) : ac.scoreA;
+      const newB = side === 'B' ? Math.max(0, ac.scoreB + delta) : ac.scoreB;
+      socket.emit('updateCourtScore', { courtId, scoreA: newA, scoreB: newB });
+    }
+
+    function finishCourt(courtId) {
+      const ac = appState.activeCourts?.[courtId];
+      if (!ac) return;
+      if (ac.scoreA === ac.scoreB) {
+        alert('Scores are tied! Please set a winning score before finishing the match.');
+        return;
+      }
+      if (confirm(`Submit final score ${ac.scoreA} - ${ac.scoreB} for ${ac.pairLabel}?`)) {
+        socket.emit('finishCourtMatch', { courtId });
+      }
+    }
+
+    function clearCourt(courtId) {
+      if (confirm(`Remove current match from Court ${courtId} without finishing?`)) {
+        socket.emit('clearCourt', { pin: hostPin, courtId });
+      }
+    }
+
+    function renderStandings() {
+      const tbody = document.getElementById('standingsTableBody');
+      const sorted = [...appState.teams].sort((a, b) => {
+        if (b.tieWins !== a.tieWins) return b.tieWins - a.tieWins;
+        if (b.subWins !== a.subWins) return b.subWins - a.subWins;
+        return b.pointsDiff - a.pointsDiff;
+      });
+
+      tbody.innerHTML = sorted.map((t, idx) => `
+        <tr>
+          <td style="font-weight:900; color:${idx === 0 ? '#fbbf24' : '#94a3b8'};">#${idx + 1}</td>
+          <td style="font-weight:800; color:white;">${t.name}</td>
+          <td>${t.tiesPlayed}</td>
+          <td style="font-weight:800; color:var(--green);">${t.tieWins}W - ${t.tieLosses}L</td>
+          <td style="font-weight:700;">${t.subWins} - ${t.subLosses}</td>
+          <td style="color:var(--blue); font-weight:700;">${t.pointsFor} / ${t.pointsAgainst}</td>
+          <td style="font-weight:800; color:${t.pointsDiff >= 0 ? '#4ade80' : '#f87171'};">
+            ${t.pointsDiff > 0 ? '+' + t.pointsDiff : t.pointsDiff}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTies() {
+      const container = document.getElementById('tiesContainer');
+      const courts = appState.config.courts || [4, 5, 6];
+
+      container.innerHTML = appState.ties.map(tie => {
+        const subRowsHtml = tie.subMatches.map(sm => {
+          let actionHtml = '';
+          if (sm.status === 'live') {
+            actionHtml = `
+              <span class="status-pill status-live">On Court ${sm.courtId} (${sm.scoreA}-${sm.scoreB})</span>
+              <button class="btn-outline btn-sm" onclick="openEditModal('${tie.id}', '${sm.subId}')">Edit</button>
+            `;
+          } else if (sm.status === 'completed') {
+            actionHtml = `
+              <strong style="color:var(--green); font-size:13px;">${sm.scoreA} - ${sm.scoreB}</strong>
+              <span class="status-pill status-done">Done</span>
+              <button class="btn-outline btn-sm" onclick="openEditModal('${tie.id}', '${sm.subId}')">Edit</button>
+            `;
+          } else {
+            const courtBtns = courts.map(cId => {
+              const isBusy = Boolean(appState.activeCourts?.[cId]);
+              return `<button class="btn-secondary btn-sm" ${isBusy ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''} onclick="assignMatch('${tie.id}', '${sm.subId}', ${cId})">C${cId}</button>`;
+            }).join('');
+            actionHtml = `
+              ${courtBtns}
+              <button class="btn-outline btn-sm" onclick="openEditModal('${tie.id}', '${sm.subId}')">Edit</button>
+            `;
+          }
+
+          return `
+            <div class="submatch-row">
+              <div class="sub-info">
+                <span class="sub-pair-badge">${sm.pairLabel}</span>
+                <strong>${sm.pairA}</strong> <span style="color:var(--text-muted);">vs</span> <strong>${sm.pairB}</strong>
+              </div>
+              <div class="sub-actions">${actionHtml}</div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="tie-card">
+            <div class="tie-header">
+              <div class="tie-top-meta">
+                <span>Round ${tie.round} • Tie ${tie.id}</span>
+                <span>${tie.status.replace('_', ' ')}</span>
+              </div>
+              <div class="tie-scoreboard">
+                <div class="tie-team-name" style="text-align:left; color:${tie.winnerTeamId === tie.teamAId ? '#4ade80' : 'white'};">
+                  ${tie.teamAName}
+                </div>
+                <div class="tie-scores-box">
+                  <div class="tie-match-score">${tie.matchesWonA} - ${tie.matchesWonB}</div>
+                  <div class="tie-cum-points">Total Pts: ${tie.pointsA} - ${tie.pointsB}</div>
+                </div>
+                <div class="tie-team-name" style="text-align:right; color:${tie.winnerTeamId === tie.teamBId ? '#4ade80' : 'white'};">
+                  ${tie.teamBName}
+                </div>
+              </div>
+            </div>
+            <div>${subRowsHtml}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function assignMatch(tieId, subId, courtId) {
+      socket.emit('assignCourt', { pin: hostPin, courtId, tieId, subId }, (res) => {
+        if (!res.ok) alert(res.error || 'Could not assign court');
+      });
+    }
+
+    function openEditModal(tieId, subId) {
+      const tie = appState.ties.find(t => t.id === tieId);
+      const sub = tie?.subMatches.find(s => s.subId === subId);
+      if (!sub) return;
+
+      editingTarget = { tieId, subId };
+      document.getElementById('editMatchLabel').innerText = `${tie.teamAName} vs ${tie.teamBName} • ${sub.pairLabel}`;
+      document.getElementById('editTeamALabel').innerText = `${sub.pairA} Score`;
+      document.getElementById('editTeamBLabel').innerText = `${sub.pairB} Score`;
+      document.getElementById('editScoreA').value = sub.scoreA;
+      document.getElementById('editScoreB').value = sub.scoreB;
+      document.getElementById('editMatchStatus').value = sub.status;
+      document.getElementById('editMatchModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      editingTarget = null;
+      document.getElementById('editMatchModal').classList.add('hidden');
+    }
+
+    function saveDirectEdit() {
+      if (!editingTarget) return;
+      socket.emit('editSubMatchDirect', {
+        pin: hostPin,
+        tieId: editingTarget.tieId,
+        subId: editingTarget.subId,
+        scoreA: Number(document.getElementById('editScoreA').value),
+        scoreB: Number(document.getElementById('editScoreB').value),
+        status: document.getElementById('editMatchStatus').value
+      }, (res) => {
+        if (res.ok) closeEditModal();
+        else alert(res.error || 'Failed to save edit');
+      });
+    }
+  </script>
+</body>
+</html>
