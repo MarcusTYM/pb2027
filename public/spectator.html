@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live Scoreboard - Team Pickleball Challenge</title>
+  <title>Sanmina Plant 2 Pickleball Tournament 2027 - Live Scoreboard</title>
   <link rel="icon" type="image/jpeg" href="favicon.jpg">
   <style>
     :root {
       --primary-red: #e1251b;
-      --dark-bg: #0f172a;
-      --card-bg: #1e293b;
-      --card-alt: #162032;
-      --border-color: #334155;
+      --primary-red-hover: #c51d14;
+      --dark-bg: #141416;
+      --card-bg: #1e1e22;
+      --card-alt: #18181b;
+      --border-color: #323238;
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-muted: #a1a1aa;
       --green: #22c55e;
       --amber: #f59e0b;
       --blue: #38bdf8;
@@ -41,6 +42,7 @@
     .header {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
+      border-top: 4px solid var(--primary-red);
       border-radius: 14px;
       padding: 14px 20px;
       display: flex;
@@ -87,17 +89,19 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .nav-btn {
       text-decoration: none;
-      background: #334155;
+      background: #2c2c32;
       color: #f8fafc;
       font-size: 12px;
       font-weight: 800;
       padding: 8px 14px;
       border-radius: 8px;
-      border: 1px solid #475569;
+      border: 1px solid #3f3f46;
+      cursor: pointer;
     }
 
     .nav-btn.active {
@@ -153,7 +157,7 @@
 
     /* PODIUM BANNER */
     .podium-wrap {
-      background: linear-gradient(145deg, #1e293b, #0f172a);
+      background: linear-gradient(145deg, #1e1e22, #141416);
       border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 16px;
       padding: 20px;
@@ -210,7 +214,7 @@
     }
 
     .court-card.idle {
-      border-top-color: #334155;
+      border-top-color: #3f3f46;
       opacity: 0.72;
     }
 
@@ -252,7 +256,7 @@
     .court-team {
       font-size: 11px;
       font-weight: 800;
-      color: var(--blue);
+      color: #f87171;
       text-transform: uppercase;
       margin-bottom: 4px;
     }
@@ -399,7 +403,7 @@
 
     .pair-chip {
       display: inline-block;
-      background: #334155;
+      background: #2c2c32;
       color: #f8fafc;
       font-size: 10px;
       font-weight: 800;
@@ -442,6 +446,64 @@
       color: var(--text-muted);
     }
 
+    /* FLOATING BACK TO TOP BUTTON */
+    .floating-top-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 250;
+      background: var(--primary-red);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+    }
+
+    .floating-top-btn.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .floating-top-btn:hover {
+      background: var(--primary-red-hover);
+    }
+
+    /* FOOTER */
+    .footer {
+      margin-top: 28px;
+      padding: 18px 12px 14px 12px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .club-logo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      mix-blend-mode: lighten;
+      opacity: 0.9;
+    }
+
+    .copyright-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -454,7 +516,7 @@
           <img src="logo.png" alt="Sanmina Logo" onerror="this.style.display='none'">
         </div>
         <div>
-          <h1 id="eventTitle">Team Pickleball Challenge</h1>
+          <h1 id="eventTitle">Sanmina Plant 2 Pickleball Tournament 2027</h1>
           <div class="header-sub" id="eventSub">Live Spectator Scoreboard & Standings</div>
         </div>
       </div>
@@ -514,13 +576,41 @@
       </div>
       <div class="ties-grid" id="tiesGrid"></div>
     </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <img src="clublogo.png" alt="Sanmina Plant 2 Pickleball Club Logo" class="club-logo" onerror="this.style.display='none'">
+      <div class="copyright-text">2026 Sanmina Plant 2 Pickleball Club. All Rights Reserved.</div>
+    </footer>
   </div>
+
+  <!-- FLOATING BACK TO TOP BUTTON -->
+  <button type="button" class="floating-top-btn" id="floatingTopBtn" onclick="scrollToTop()" aria-label="Back to top">
+    ↑ Top
+  </button>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
     let appState = null;
     let courtsCollapsed = false;
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateFloatingTopButton() {
+      const btn = document.getElementById('floatingTopBtn');
+      if (!btn) return;
+      if (window.scrollY > 220) {
+        btn.classList.add('visible');
+      } else {
+        btn.classList.remove('visible');
+      }
+    }
+
+    window.addEventListener('scroll', updateFloatingTopButton, { passive: true });
+    updateFloatingTopButton();
 
     function formatPairMultiline(pairText) {
       if (!pairText) return 'TBD';
@@ -564,9 +654,7 @@
     function renderAll() {
       if (!appState) return;
 
-      if (appState.config && appState.config.title) {
-        document.getElementById('eventTitle').innerText = appState.config.title;
-      }
+      document.getElementById('eventTitle').innerText = 'Sanmina Plant 2 Pickleball Tournament 2027';
 
       if (!appState.configured) {
         document.getElementById('unconfiguredBox').classList.remove('hidden');
@@ -576,8 +664,7 @@
 
       document.getElementById('unconfiguredBox').classList.add('hidden');
       document.getElementById('mainContent').classList.remove('hidden');
-      document.getElementById('eventSub').innerText =
-        `${appState.config.numTeams} Teams • ${appState.config.pairsPerTeam} Pairs per Team • Courts ${appState.config.courts.join(', ')}`;
+      document.getElementById('eventSub').innerText = 'Live Spectator Scoreboard & Standings';
 
       renderPodium();
       renderLiveCourts();
@@ -663,7 +750,7 @@
 
       tbody.innerHTML = sorted.map((t, idx) => `
         <tr>
-          <td style="font-weight:900; color:${idx === 0 ? 'var(--gold)' : '#94a3b8'};">#${idx + 1}</td>
+          <td style="font-weight:900; color:${idx === 0 ? 'var(--gold)' : '#a1a1aa'};">#${idx + 1}</td>
           <td style="font-weight:800; color:#ffffff;">${t.name}</td>
           <td>${t.tiesPlayed}</td>
           <td style="font-weight:800; color:var(--green);">${t.tieWins}W - ${t.tieLosses}L</td>
