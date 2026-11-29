@@ -97,6 +97,7 @@
       padding: 8px 14px;
       border-radius: 8px;
       border: 1px solid #3f3f46;
+      cursor: pointer;
     }
 
     .nav-btn.active {
@@ -318,7 +319,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       text-align: center;
     }
 
@@ -390,6 +391,7 @@
     <footer class="footer">
       <img src="clublogo.png" alt="Sanmina Plant 2 Pickleball Club Logo" class="club-logo" onerror="this.style.display='none'">
       <div class="copyright-text">2026 Sanmina Plant 2 Pickleball Club. All Rights Reserved.</div>
+      <button type="button" class="nav-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑ Back to Top</button>
     </footer>
   </div>
 
@@ -446,12 +448,7 @@
 
       document.getElementById('unconfiguredBox').classList.add('hidden');
       document.getElementById('scheduleWrap').classList.remove('hidden');
-
-      const courtsText = (appState.config && Array.isArray(appState.config.courts) && appState.config.courts.length)
-        ? `Courts ${appState.config.courts.join(', ')}`
-        : 'Live Courts';
-      document.getElementById('eventSub').innerText =
-        `${appState.config.numTeams} Teams • ${appState.config.pairsPerTeam} Pairs/Team • ${courtsText}`;
+      document.getElementById('eventSub').innerText = 'Find your team ties, pair matchups & live court status';
 
       renderTeamChips();
       populateRoundFilter();
