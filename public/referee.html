@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Referee Scoring - Team Pickleball Challenge</title>
+  <link rel="icon" type="image/jpeg" href="favicon.jpg">
+  <style>
+    :root {
+      --primary-red: #e1251b;
+      --dark-bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-alt: #162032;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background: var(--dark-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-box {
+      background: #ffffff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo-box img {
+      height: 28px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .conn-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      flex-shrink: 0;
+    }
+
+    .conn-badge.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* COURT SELECTOR BAR */
+    .court-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .court-tab {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .court-tab.active {
+      background: var(--primary-red);
+      color: #ffffff;
+      border-color: var(--primary-red);
+      box-shadow: 0 4px 12px rgba(225, 37, 27, 0.35);
+    }
+
+    /* MAIN MATCH CARD */
+    .match-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--primary-red);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .match-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .match-tag {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #f87171;
+      letter-spacing: 0.4px;
+    }
+
+    .timer-display {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--dark-bg);
+      border: 1px solid var(--border-color);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .side-panel {
+      background: var(--card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .team-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .pair-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .score-readout {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.05;
+      margin: 12px 0;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .score-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-minus {
+      background: #334155;
+      color: #f8fafc;
+      font-size: 22px;
+      padding: 14px 0;
+    }
+
+    .btn-plus {
+      background: var(--green);
+      color: #052e16;
+      font-size: 24px;
+      padding: 14px 0;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .btn-timer {
+      background: var(--amber);
+      color: #1e293b;
+      padding: 14px 10px;
+      font-size: 14px;
+    }
+
+    .btn-finish {
+      background: var(--primary-red);
+      color: #ffffff;
+      padding: 14px 12px;
+      font-size: 14px;
+    }
+
+    .btn-finish:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .idle-state {
+      text-align: center;
+      padding: 44px 16px;
+      color: var(--text-muted);
+    }
+
+    .idle-icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    .feedback-toast {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4ade80;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand-group">
+        <div class="logo-box">
+          <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <h1 class="header-title" id="eventTitle">Referee Scoring</h1>
+          <div class="header-sub">Live Court Umpire Pad</div>
+        </div>
+      </div>
+      <span class="conn-badge" id="connBadge">● LIVE</span>
+    </div>
+
+    <div class="court-switcher" id="courtSwitcher">
+      <button class="court-tab active" data-court="4" onclick="selectCourt(4)">Court 4</button>
+      <button class="court-tab" data-court="5" onclick="selectCourt(5)">Court 5</button>
+      <button class="court-tab" data-court="6" onclick="selectCourt(6)">Court 6</button>
+    </div>
+
+    <div class="match-card" id="matchCard">
+      <div class="idle-state">
+        <div class="idle-icon">⏳</div>
+        <div>Connecting to tournament server...</div>
+      </div>
+    </div>
+
+    <div class="feedback-toast" id="feedbackToast"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let appState = null;
+
+    // Read ?court=4 from URL if provided, defaulting to 4
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialCourt = Number(urlParams.get('court')) || 4;
+    let selectedCourt = [4, 5, 6].includes(initialCourt) ? initialCourt : 4;
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('feedbackToast');
+      el.style.color = isError ? '#f87171' : '#4ade80';
+      el.innerText = msg;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.innerText = ''; }, 2500);
+    }
+
+    function selectCourt(courtId) {
+      selectedCourt = Number(courtId);
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('court', selectedCourt);
+      window.history.replaceState({}, '', nextUrl);
+      renderCourtTabs();
+      renderActiveCourt();
+    }
+
+    function renderCourtTabs() {
+      const courts = (appState && appState.config && appState.config.courts && appState.config.courts.length)
+        ? appState.config.courts
+        : [4, 5, 6];
+
+      const switcher = document.getElementById('courtSwitcher');
+      switcher.style.gridTemplateColumns = `repeat(${courts.length}, 1fr)`;
+      switcher.innerHTML = courts.map(cId => `
+        <button class="court-tab ${Number(cId) === Number(selectedCourt) ? 'active' : ''}" onclick="selectCourt(${cId})">
+          Court ${cId}
+        </button>
+      `).join('');
+    }
+
+    function formatPairDisplay(pairText) {
+      if (!pairText) return 'TBD';
+      return pairText.split('/').map(s => s.trim()).filter(Boolean).join('\n');
+    }
+
+    function adjustScore(side, delta) {
+      const ac = appState && appState.activeCourts ? appState.activeCourts[selectedCourt] : null;
+      if (!ac) return;
+
+      const nextA = side === 'A' ? Math.max(0, Number(ac.scoreA || 0) + delta) : Number(ac.scoreA || 0);
+      const nextB = side === 'B' ? Math.max(0, Number(ac.scoreB || 0) + delta) : Number(ac.scoreB || 0);
+
+      // Optimistic local update for instant mobile responsiveness
+      ac.scoreA = nextA;
+      ac.scoreB = nextB;
+      const elA = document.getElementById('refScoreA');
+      const elB = document.getElementById('refScoreB');
+      if (elA) elA.innerText = nextA;
+      if (elB) elB.innerText = nextB;
+
+      socket.emit('updateCourtScore', {
+        courtId: Number(selectedCourt),
+        scoreA: nextA,
+        scoreB: nextB
+      });
+    }
+
+    function toggleTimer() {
+      const ac = appState && appState.activeCourts ? appState.activeCourts[selectedCourt] : null;
+      if (!ac) return;
+      socket.emit('toggleCourtTimer', { courtId: Number(selectedCourt) });
+      showToast(ac.isPaused ? 'Timer resumed' : 'Timer paused');
+    }
+
+    function submitFinalScore() {
+      const ac = appState && appState.activeCourts ? appState.activeCourts[selectedCourt] : null;
+      if (!ac) return;
+
+      const sA = Number(ac.scoreA || 0);
+      const sB = Number(ac.scoreB || 0);
+
+      if (sA === sB) {
+        showToast('Cannot finish a tied score—adjust points first.', true);
+        return;
+      }
+
+      const confirmed = confirm(
+        `Submit final score for Court ${selectedCourt}?\n\n` +
+        `${ac.teamAName} (${ac.pairA}): ${sA}\n` +
+        `${ac.teamBName} (${ac.pairB}): ${sB}`
+      );
+
+      if (confirmed) {
+        socket.emit('finishCourtMatch', { courtId: Number(selectedCourt) });
+        showToast('Final score submitted!');
+      }
+    }
+
+    function renderActiveCourt() {
+      const card = document.getElementById('matchCard');
+      if (appState && appState.config && appState.config.title) {
+        document.getElementById('eventTitle').innerText = appState.config.title;
+      }
+
+      if (!appState || !appState.configured) {
+        card.innerHTML = `
+          <div class="idle-state">
+            <div class="idle-icon">⚙️</div>
+            <div>Tournament setup is not finalized yet.</div>
+          </div>`;
+        return;
+      }
+
+      const ac = appState.activeCourts ? appState.activeCourts[selectedCourt] : null;
+      if (!ac) {
+        card.innerHTML = `
+          <div class="idle-state">
+            <div class="idle-icon">🏓</div>
+            <div style="font-weight:800; color:#f8fafc; margin-bottom:4px;">Court ${selectedCourt} is Available</div>
+            <div>Waiting for Host to assign a match to Court ${selectedCourt}.</div>
+          </div>`;
+        return;
+      }
+
+      const tied = Number(ac.scoreA || 0) === Number(ac.scoreB || 0);
+
+      card.innerHTML = `
+        <div class="match-meta-bar">
+          <span class="match-tag">Court ${selectedCourt} • Round ${ac.round} • ${ac.pairLabel}</span>
+          <span class="timer-display" id="refTimer">⏱ 00:00</span>
+        </div>
+
+        <div class="teams-grid">
+          <div class="side-panel">
+            <div>
+              <div class="team-label">${ac.teamAName}</div>
+              <div class="pair-label">${formatPairDisplay(ac.pairA)}</div>
+            </div>
+            <div class="score-readout" id="refScoreA">${Number(ac.scoreA || 0)}</div>
+            <div class="score-controls">
+              <button class="btn-minus" onclick="adjustScore('A', -1)" aria-label="Decrease score A">−</button>
+              <button class="btn-plus" onclick="adjustScore('A', 1)" aria-label="Increase score A">+1</button>
+            </div>
+          </div>
+
+          <div class="side-panel">
+            <div>
+              <div class="team-label">${ac.teamBName}</div>
+              <div class="pair-label">${formatPairDisplay(ac.pairB)}</div>
+            </div>
+            <div class="score-readout" id="refScoreB">${Number(ac.scoreB || 0)}</div>
+            <div class="score-controls">
+              <button class="btn-minus" onclick="adjustScore('B', -1)" aria-label="Decrease score B">−</button>
+              <button class="btn-plus" onclick="adjustScore('B', 1)" aria-label="Increase score B">+1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn-timer" onclick="toggleTimer()">
+            ${ac.isPaused ? '▶ Resume' : '⏸ Pause'}
+          </button>
+          <button class="btn-finish" onclick="submitFinalScore()" ${tied ? 'disabled' : ''}>
+            ✔ Finish Match
+          </button>
+        </div>
+      `;
+
+      updateTimerReadout();
+    }
+
+    function updateTimerReadout() {
+      const ac = appState && appState.activeCourts ? appState.activeCourts[selectedCourt] : null;
+      const timerEl = document.getElementById('refTimer');
+      if (!ac || !timerEl) return;
+
+      let secs = ac.elapsedTime || 0;
+      if (!ac.isPaused && ac.startedAt) {
+        secs += Math.floor((Date.now() - ac.startedAt) / 1000);
+      }
+      const mins = String(Math.floor(secs / 60)).padStart(2, '0');
+      const remSecs = String(secs % 60).padStart(2, '0');
+      timerEl.innerText = ac.isPaused ? `⏸ ${mins}:${remSecs}` : `⏱ ${mins}:${remSecs}`;
+    }
+
+    setInterval(updateTimerReadout, 1000);
+
+    socket.on('connect', () => {
+      const badge = document.getElementById('connBadge');
+      badge.classList.remove('offline');
+      badge.innerText = '● LIVE';
+    });
+
+    socket.on('disconnect', () => {
+      const badge = document.getElementById('connBadge');
+      badge.classList.add('offline');
+      badge.innerText = '○ OFFLINE';
+    });
+
+    socket.on('initData', (state) => {
+      appState = state;
+      renderCourtTabs();
+      renderActiveCourt();
+    });
+
+    socket.on('stateUpdated', (state) => {
+      appState = state;
+      renderCourtTabs();
+      renderActiveCourt();
+    });
+
+    socket.on('scoreUpdated', ({ courtId, scoreA, scoreB }) => {
+      if (Number(courtId) !== Number(selectedCourt)) return;
+      if (appState && appState.activeCourts && appState.activeCourts[courtId]) {
+        appState.activeCourts[courtId].scoreA = scoreA;
+        appState.activeCourts[courtId].scoreB = scoreB;
+      }
+      const elA = document.getElementById('refScoreA');
+      const elB = document.getElementById('refScoreB');
+      if (elA) elA.innerText = scoreA;
+      if (elB) elB.innerText = scoreB;
+      renderActiveCourt();
+    });
+  </script>
+</body>
+</html>
