@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player Matches & Schedule - Team Pickleball Challenge</title>
+  <link rel="icon" type="image/jpeg" href="favicon.jpg">
+  <style>
+    :root {
+      --primary-red: #e1251b;
+      --dark-bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-alt: #162032;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: var(--dark-bg);
+      color: var(--text-main);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-box {
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-box img {
+      height: 38px;
+      object-fit: contain;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: clamp(17px, 2.6vw, 24px);
+      font-weight: 900;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      background: #334155;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+    }
+
+    .nav-btn.active {
+      background: var(--primary-red);
+      border-color: var(--primary-red);
+    }
+
+    .live-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .live-pill.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* FILTER TOOLBAR */
+    .filter-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .team-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      background: var(--card-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background: var(--primary-red);
+      color: #ffffff;
+      border-color: var(--primary-red);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 180px 180px;
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .filter-row { grid-template-columns: 1fr; }
+    }
+
+    input, select {
+      background: var(--dark-bg);
+      border: 1px solid var(--border-color);
+      color: #f8fafc;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    /* MATCH LIST */
+    .matches-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 12px;
+    }
+
+    .match-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid #475569;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-item.is-live {
+      border-left-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    }
+
+    .match-item.is-done {
+      border-left-color: var(--blue);
+      opacity: 0.9;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .pill-live {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid #22c55e;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-done {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--blue);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-pending {
+      background: #334155;
+      color: #cbd5e1;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .vs-block {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .side-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 9px 8px;
+    }
+
+    .side-team {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 3px;
+    }
+
+    .side-pair {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .side-score {
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 4px;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vs-text {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--text-muted);
+    }
+
+    .item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 6px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .court-tag {
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .empty-state {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="brand-left">
+        <div class="logo-box">
+          <img src="logo.png" alt="Sanmina Logo" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <h1 id="eventTitle">Player Matches & Schedule</h1>
+          <div class="header-sub" id="eventSub">Find your team ties, pair matchups & court assignments</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <a href="/spectator" class="nav-btn">📊 Scoreboard</a>
+        <a href="/timeslot" class="nav-btn active">📅 Matches</a>
+        <span class="live-pill" id="connBadge">● LIVE</span>
+      </div>
+    </div>
+
+    <!-- NOT CONFIGURED FALLBACK -->
+    <div class="empty-state hidden" id="unconfiguredBox">
+      <div style="font-size: 36px; margin-bottom: 10px;">📅</div>
+      <div style="font-weight: 800; color: #f8fafc; font-size: 16px; margin-bottom: 4px;">Schedule Not Generated Yet</div>
+      <div>Check back once the tournament host completes team and roster setup.</div>
+    </div>
+
+    <!-- FILTER CONTROLS & MATCHES -->
+    <div id="scheduleWrap" class="hidden">
+      <div class="filter-card">
+        <div class="team-chips" id="teamChips"></div>
+        <div class="filter-row">
+          <input type="text" id="searchInput" placeholder="Search player name, pair (e.g. A1), or team..." oninput="renderMatches()">
+          <select id="roundFilter" onchange="renderMatches()">
+            <option value="all">All Rounds</option>
+          </select>
+          <select id="statusFilter" onchange="renderMatches()">
+            <option value="all">All Statuses</option>
+            <option value="live">Live on Court</option>
+            <option value="pending">Upcoming</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="matches-list" id="matchesList"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let appState = null;
+    let selectedTeamId = 'all';
+
+    function selectTeam(teamId) {
+      selectedTeamId = teamId;
+      renderTeamChips();
+      renderMatches();
+    }
+
+    function renderTeamChips() {
+      const container = document.getElementById('teamChips');
+      const teams = (appState && appState.teams) ? appState.teams : [];
+
+      let html = `<button class="chip-btn ${selectedTeamId === 'all' ? 'active' : ''}" onclick="selectTeam('all')">All Teams</button>`;
+      html += teams.map(t => `
+        <button class="chip-btn ${selectedTeamId === t.id ? 'active' : ''}" onclick="selectTeam('${t.id}')">
+          ${t.name}
+        </button>
+      `).join('');
+
+      container.innerHTML = html;
+    }
+
+    function populateRoundFilter() {
+      const sel = document.getElementById('roundFilter');
+      const currentVal = sel.value;
+      const rounds = new Set((appState && appState.ties ? appState.ties : []).map(t => t.round));
+      const sortedRounds = [...rounds].sort((a, b) => a - b);
+
+      sel.innerHTML = `<option value="all">All Rounds</option>` +
+        sortedRounds.map(r => `<option value="${r}">Round ${r}</option>`).join('');
+
+      if ([...sel.options].some(o => o.value === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function renderAll() {
+      if (!appState) return;
+
+      if (appState.config && appState.config.title) {
+        document.getElementById('eventTitle').innerText = `${appState.config.title} • Matches`;
+      }
+
+      if (!appState.configured) {
+        document.getElementById('unconfiguredBox').classList.remove('hidden');
+        document.getElementById('scheduleWrap').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('unconfiguredBox').classList.add('hidden');
+      document.getElementById('scheduleWrap').classList.remove('hidden');
+      document.getElementById('eventSub').innerText =
+        `${appState.config.numTeams} Teams • ${appState.config.pairsPerTeam} Pairs/Team • Courts ${appState.config.courts.join(', ')}`;
+
+      renderTeamChips();
+      populateRoundFilter();
+      renderMatches();
+    }
+
+    function renderMatches() {
+      const listEl = document.getElementById('matchesList');
+      if (!appState || !appState.ties) return;
+
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const roundVal = document.getElementById('roundFilter').value;
+      const statusVal = document.getElementById('statusFilter').value;
+
+      const rows = [];
+      appState.ties.forEach(tie => {
+        if (roundVal !== 'all' && String(tie.round) !== String(roundVal)) return;
+
+        tie.subMatches.forEach(sm => {
+          if (selectedTeamId !== 'all' && sm.teamAId !== selectedTeamId && sm.teamBId !== selectedTeamId) {
+            return;
+          }
+          if (statusVal !== 'all' && sm.status !== statusVal) {
+            return;
+          }
+
+          const haystack = `${tie.id} Round ${tie.round} ${sm.pairLabel} ${sm.teamAName} ${sm.teamBName} ${sm.pairA} ${sm.pairB}`.toLowerCase();
+          if (query && !haystack.includes(query)) {
+            return;
+          }
+
+          rows.push({ tie, sm });
+        });
+      });
+
+      if (rows.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size: 28px; margin-bottom: 8px;">🔍</div>
+            <div>No matching pair matches found for your current filter.</div>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(({ tie, sm }) => {
+        let itemClass = 'match-item';
+        let statusBadge = `<span class="pill-pending">Upcoming</span>`;
+        let courtText = `Unassigned`;
+
+        if (sm.status === 'live') {
+          itemClass += ' is-live';
+          statusBadge = `<span class="pill-live">● LIVE</span>`;
+          courtText = `<span class="court-tag">▶ Playing on Court ${sm.courtId}</span>`;
+        } else if (sm.status === 'completed') {
+          itemClass += ' is-done';
+          statusBadge = `<span class="pill-done">Completed</span>`;
+          courtText = sm.duration ? `Finished (${sm.duration})` : `Finished`;
+        }
+
+        const showScores = sm.status === 'live' || sm.status === 'completed';
+
+        return `
+          <div class="${itemClass}">
+            <div class="item-top">
+              <span>Round ${tie.round} • Tie ${tie.id} • ${sm.pairLabel}</span>
+              ${statusBadge}
+            </div>
+
+            <div class="vs-block">
+              <div class="side-box">
+                <div class="side-team">${sm.teamAName}</div>
+                <div class="side-pair">${sm.pairA}</div>
+                ${showScores ? `<div class="side-score">${sm.scoreA}</div>` : ''}
+              </div>
+
+              <div class="vs-text">VS</div>
+
+              <div class="side-box">
+                <div class="side-team">${sm.teamBName}</div>
+                <div class="side-pair">${sm.pairB}</div>
+                ${showScores ? `<div class="side-score">${sm.scoreB}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="item-footer">
+              <span>Tie Tally: <strong>${tie.matchesWonA} - ${tie.matchesWonB}</strong> (${tie.pointsA} - ${tie.pointsB} pts)</span>
+              <span>${courtText}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    socket.on('connect', () => {
+      const badge = document.getElementById('connBadge');
+      badge.classList.remove('offline');
+      badge.innerText = '● LIVE';
+    });
+
+    socket.on('disconnect', () => {
+      const badge = document.getElementById('connBadge');
+      badge.classList.add('offline');
+      badge.innerText = '○ OFFLINE';
+    });
+
+    socket.on('initData', (state) => {
+      appState = state;
+      renderAll();
+    });
+
+    socket.on('stateUpdated', (state) => {
+      appState = state;
+      renderAll();
+    });
+
+    socket.on('scoreUpdated', ({ courtId, scoreA, scoreB }) => {
+      if (!appState || !appState.ties) return;
+      appState.ties.forEach(tie => {
+        tie.subMatches.forEach(sm => {
+          if (sm.status === 'live' && Number(sm.courtId) === Number(courtId)) {
+            sm.scoreA = scoreA;
+            sm.scoreB = scoreB;
+          }
+        });
+      });
+      renderMatches();
+    });
+  </script>
+</body>
+</html>
