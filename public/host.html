@@ -248,6 +248,20 @@
     .btn-amber { background: var(--amber); color: #18181b; }
     .btn-gray { background: #2c2c32; color: #f8fafc; border: 1px solid #3f3f46; }
 
+    .btn-court-send {
+      background: #2c2c32;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    .btn-court-send:hover:not(:disabled) {
+      background: var(--primary-red);
+      border-color: var(--primary-red);
+    }
+
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -291,7 +305,7 @@
     /* TIES LIST */
     .ties-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
       gap: 14px;
     }
 
@@ -320,9 +334,22 @@
       align-items: center;
       gap: 8px;
       font-size: 12px;
+      flex-wrap: wrap;
     }
 
     .submatch-item:last-child { border-bottom: none; }
+
+    .submatch-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .court-send-group {
+      display: inline-flex;
+      gap: 4px;
+    }
 
     .status-pill {
       font-size: 10px;
@@ -422,7 +449,7 @@
       <h2 style="margin:0 0 6px 0;">🔐 Host Control Access</h2>
       <p style="margin:0 0 16px 0; font-size:12px; color:var(--text-muted);">Enter Host PIN to manage tournament setup & courts</p>
       <input type="password" id="pinInput" placeholder="Enter PIN" maxlength="12" style="text-align:center; font-size:18px; letter-spacing:4px; margin-bottom:12px;" onkeydown="if(event.key==='Enter') verifyPin()">
-      <button class="btn-red" style="width:100%;" onclick="verifyPin()">Unlock Host Console</button>
+      <button class="btn-red" id="unlockBtn" style="width:100%;" onclick="verifyPin()">Unlock Host Console</button>
       <div id="pinError" style="color:#f87171; font-size:12px; font-weight:700; margin-top:10px; min-height:16px;"></div>
     </div>
   </div>
@@ -511,7 +538,7 @@
       <!-- LIVE COURTS -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <h2 class="section-title" style="margin:0;">Live Court Assignments</h2>
+          <h2 class="section-title" style="margin:0;">Live Courts</h2>
           <button class="btn-gray" onclick="reopenWizard()">✎ Edit Setup / Reset Tournament</button>
         </div>
         <div class="grid-3" id="hostCourtsGrid"></div>
@@ -540,7 +567,7 @@
 
       <!-- ALL TIES & SUB-MATCHES -->
       <div class="card">
-        <h2 class="section-title">Team Ties & 5-Pair Lineups</h2>
+        <h2 class="section-title">Team Ties & 5-Pair Lineups (Click C4 / C5 / C6 to Send)</h2>
         <div class="ties-grid" id="hostTiesGrid"></div>
       </div>
     </div>
@@ -580,25 +607,41 @@
     window.addEventListener('scroll', updateFloatingTopButton, { passive: true });
     updateFloatingTopButton();
 
-    function verifyPin() {
-      const val = document.getElementById('pinInput').value.trim();
-      if (!val) {
-        document.getElementById('pinError').innerText = 'Please enter the Host PIN.';
-        return;
-      }
-      socket.emit('verifyHostPin', { pin: val });
+    function unlockHostWithPin(pin) {
+      hostPin = pin;
+      document.getElementById('pinError').innerText = '';
+      document.getElementById('pinModal').classList.add('hidden');
+      document.getElementById('hostApp').classList.remove('hidden');
+      if (appState) renderHostAll();
     }
 
-    socket.on('pinResult', ({ ok, pin, message }) => {
-      if (ok) {
-        hostPin = pin;
-        document.getElementById('pinModal').classList.add('hidden');
-        document.getElementById('hostApp').classList.remove('hidden');
-        if (appState) renderHostAll();
-      } else {
-        document.getElementById('pinError').innerText = message || 'Invalid PIN.';
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('pinError');
+      const btn = document.getElementById('unlockBtn');
+
+      if (!val) {
+        errEl.innerText = 'Please enter the Host PIN.';
+        return;
       }
-    });
+
+      if (!socket.connected) {
+        errEl.innerText = 'Connecting to server... please try again in a moment.';
+        return;
+      }
+
+      btn.disabled = true;
+      errEl.innerText = 'Checking PIN...';
+
+      socket.emit('verifyPin', val, (res) => {
+        btn.disabled = false;
+        if (res && res.ok) {
+          unlockHostWithPin(val);
+        } else {
+          errEl.innerText = (res && res.error) ? res.error : 'Invalid Host PIN.';
+        }
+      });
+    }
 
     function toggleWizardBody() {
       const body = document.getElementById('wizardBody');
@@ -638,7 +681,7 @@
           pairs.push((ex && ex.pairs && ex.pairs[p]) ? ex.pairs[p] : `${letter}${p + 1}`);
         }
         draftTeams.push({
-          id: ex ? ex.id : `team-${i + 1}`,
+          id: ex ? ex.id : `TEAM_${i + 1}`,
           name: ex ? ex.name : `Team ${letter}`,
           pairs
         });
@@ -685,7 +728,7 @@
     }
 
     function goToStep3() {
-      const name = document.getElementById('cfgName').value.trim() || 'Sanmina Plant 2 Pickleball Tournament 2027';
+      const title = document.getElementById('cfgName').value.trim() || 'Sanmina Plant 2 Pickleball Tournament 2027';
       const courtsRaw = document.getElementById('cfgCourts').value;
       const courts = courtsRaw.split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n) && n > 0);
       const n = draftTeams.length;
@@ -693,7 +736,7 @@
       const totalSubMatches = totalTies * draftTeams[0].pairs.length;
 
       document.getElementById('setupSummaryBox').innerHTML = `
-        <strong>Tournament:</strong> ${name}<br>
+        <strong>Tournament:</strong> ${title}<br>
         <strong>Courts:</strong> ${courts.join(', ') || '4, 5, 6'}<br>
         <strong>Teams:</strong> ${draftTeams.map(t => t.name).join(', ')}<br>
         <strong>Generated Volume:</strong> ${totalTies} Round-Robin Ties • ${totalSubMatches} Pair Matches
@@ -702,58 +745,44 @@
     }
 
     function generateSchedule() {
-      const name = document.getElementById('cfgName').value.trim() || 'Sanmina Plant 2 Pickleball Tournament 2027';
+      const title = document.getElementById('cfgName').value.trim() || 'Sanmina Plant 2 Pickleball Tournament 2027';
       const courts = document.getElementById('cfgCourts').value
         .split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n) && n > 0);
 
       if (!confirm('Generate a fresh schedule? This will reset current match scores and standings.')) return;
 
-      socket.emit('configureTournament', {
+      socket.emit('setupTournament', {
         pin: hostPin,
         config: {
-          tournamentName: name,
+          title,
           courts: courts.length ? courts : [4, 5, 6],
           numTeams: draftTeams.length,
           pairsPerTeam: draftTeams[0].pairs.length
         },
         teams: draftTeams
+      }, (res) => {
+        if (res && !res.ok) {
+          alert(res.error || 'Could not generate schedule.');
+        }
       });
     }
 
-    function assignMatchToCourt(courtId, selectEl) {
-      const value = selectEl.value;
-      if (!value) return;
-      const [tieId, subMatchId] = value.split('::');
-      socket.emit('assignMatchToCourt', {
+    function sendSubMatchToCourt(courtId, tieId, subId) {
+      socket.emit('assignCourt', {
         pin: hostPin,
         courtId: Number(courtId),
         tieId,
-        subMatchId
+        subId
+      }, (res) => {
+        if (res && !res.ok) {
+          alert(res.error || `Could not send match to Court ${courtId}.`);
+        }
       });
     }
 
     function clearCourtAssignment(courtId) {
       if (!confirm(`Clear active match on Court ${courtId}?`)) return;
       socket.emit('clearCourt', { pin: hostPin, courtId: Number(courtId) });
-    }
-
-    function getPendingSubMatches() {
-      if (!appState || !appState.ties) return [];
-      const busySubIds = new Set();
-      Object.values(appState.activeCourts || {}).forEach(ac => {
-        if (ac && ac.subMatchId) busySubIds.add(ac.subMatchId);
-      });
-
-      const list = [];
-      appState.ties.forEach(tie => {
-        if (tie.status === 'completed') return;
-        tie.subMatches.forEach(sm => {
-          if (sm.status === 'pending' && !busySubIds.has(sm.id)) {
-            list.push({ tie, sm });
-          }
-        });
-      });
-      return list;
     }
 
     function renderHostAll() {
@@ -778,16 +807,10 @@
 
     function renderHostCourts() {
       const courts = (appState.config && appState.config.courts) ? appState.config.courts : [4, 5, 6];
-      const pending = getPendingSubMatches();
       const grid = document.getElementById('hostCourtsGrid');
 
       grid.innerHTML = courts.map(cId => {
         const ac = appState.activeCourts ? appState.activeCourts[cId] : null;
-        const optionsHtml = `<option value="">-- Select upcoming pair match --</option>` +
-          pending.map(({ tie, sm }) =>
-            `<option value="${tie.id}::${sm.id}">R${tie.round} ${tie.id} [${sm.pairLabel}] ${sm.teamAName} (${sm.pairA}) vs ${sm.teamBName} (${sm.pairB})</option>`
-          ).join('');
-
         if (!ac) {
           return `
             <div class="court-control-card">
@@ -795,8 +818,9 @@
                 <span class="court-title">Court ${cId}</span>
                 <span style="font-size:11px; color:var(--green); font-weight:800;">AVAILABLE</span>
               </div>
-              <label>Assign Match</label>
-              <select onchange="assignMatchToCourt(${cId}, this)">${optionsHtml}</select>
+              <div style="text-align:center; padding: 20px 8px; color: var(--text-muted); font-size: 12px;">
+                Use <strong>C${cId}</strong> on any tie match below to send to court.
+              </div>
             </div>`;
         }
 
@@ -848,17 +872,31 @@
     }
 
     function renderHostTies() {
+      const courts = (appState.config && appState.config.courts && appState.config.courts.length)
+        ? appState.config.courts
+        : [4, 5, 6];
       const grid = document.getElementById('hostTiesGrid');
+
       grid.innerHTML = (appState.ties || []).map(tie => {
         const subs = tie.subMatches.map(sm => {
           let pill = `<span class="status-pill st-pending">Pending</span>`;
           if (sm.status === 'live') pill = `<span class="status-pill st-live">Live C${sm.courtId} (${sm.scoreA}-${sm.scoreB})</span>`;
           if (sm.status === 'completed') pill = `<span class="status-pill st-completed">Done (${sm.scoreA}-${sm.scoreB})</span>`;
 
+          const courtButtons = sm.status === 'completed'
+            ? ''
+            : `<div class="court-send-group">${courts.map(cId => {
+                const isBusy = Boolean(appState.activeCourts && appState.activeCourts[cId]);
+                return `<button type="button" class="btn-court-send" ${isBusy ? 'disabled title="Court busy"' : ''} onclick="sendSubMatchToCourt(${cId}, '${tie.id}', '${sm.subId}')">C${cId}</button>`;
+              }).join('')}</div>`;
+
           return `
             <div class="submatch-item">
               <div><strong>${sm.pairLabel}:</strong> ${sm.pairA} vs ${sm.pairB}</div>
-              ${pill}
+              <div class="submatch-right">
+                ${pill}
+                ${courtButtons}
+              </div>
             </div>`;
         }).join('');
 
