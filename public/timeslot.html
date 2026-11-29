@@ -309,6 +309,32 @@
       grid-column: 1 / -1;
     }
 
+    /* FOOTER */
+    .footer {
+      margin-top: 28px;
+      padding: 18px 12px 10px 12px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .club-logo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      mix-blend-mode: lighten;
+      opacity: 0.9;
+    }
+
+    .copyright-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -359,6 +385,12 @@
 
       <div class="matches-list" id="matchesList"></div>
     </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <img src="clublogo.png" alt="Sanmina Plant 2 Pickleball Club Logo" class="club-logo" onerror="this.style.display='none'">
+      <div class="copyright-text">2026 Sanmina Plant 2 Pickleball Club. All Rights Reserved.</div>
+    </footer>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
@@ -414,7 +446,12 @@
 
       document.getElementById('unconfiguredBox').classList.add('hidden');
       document.getElementById('scheduleWrap').classList.remove('hidden');
-      document.getElementById('eventSub').innerText = 'Find your team ties, pair matchups & live court status';
+
+      const courtsText = (appState.config && Array.isArray(appState.config.courts) && appState.config.courts.length)
+        ? `Courts ${appState.config.courts.join(', ')}`
+        : 'Live Courts';
+      document.getElementById('eventSub').innerText =
+        `${appState.config.numTeams} Teams • ${appState.config.pairsPerTeam} Pairs/Team • ${courtsText}`;
 
       renderTeamChips();
       populateRoundFilter();
