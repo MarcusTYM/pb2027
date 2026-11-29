@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Referee Scoring - Team Pickleball Challenge</title>
+  <title>Sanmina Plant 2 Pickleball Tournament 2027 - Referee Scoring</title>
   <link rel="icon" type="image/jpeg" href="favicon.jpg">
   <style>
     :root {
       --primary-red: #e1251b;
-      --dark-bg: #0f172a;
-      --card-bg: #1e293b;
-      --card-alt: #162032;
-      --border-color: #334155;
+      --primary-red-hover: #c51d14;
+      --dark-bg: #141416;
+      --card-bg: #1e1e22;
+      --card-alt: #18181b;
+      --border-color: #323238;
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-muted: #a1a1aa;
       --green: #22c55e;
       --amber: #f59e0b;
       --blue: #38bdf8;
@@ -41,6 +42,7 @@
     .header {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
+      border-top: 4px solid var(--primary-red);
       border-radius: 12px;
       padding: 12px 16px;
       display: flex;
@@ -73,7 +75,7 @@
     }
 
     .header-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       margin: 0;
       white-space: nowrap;
@@ -191,7 +193,7 @@
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      color: var(--blue);
+      color: #f87171;
       letter-spacing: 0.5px;
       margin-bottom: 4px;
     }
@@ -245,7 +247,7 @@
     }
 
     .btn-minus {
-      background: #334155;
+      background: #2c2c32;
       color: #f8fafc;
       font-size: 22px;
       padding: 14px 0;
@@ -267,9 +269,9 @@
     }
 
     .btn-utility {
-      background: #334155;
+      background: #2c2c32;
       color: #f8fafc;
-      border: 1px solid #475569;
+      border: 1px solid #3f3f46;
       padding: 12px 10px;
       font-size: 13px;
     }
@@ -285,7 +287,7 @@
 
     .btn-timer {
       background: var(--amber);
-      color: #1e293b;
+      color: #18181b;
       padding: 14px 10px;
       font-size: 14px;
     }
@@ -322,7 +324,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(20, 20, 22, 0.85);
       backdrop-filter: blur(4px);
       z-index: 500;
       align-items: center;
@@ -410,13 +412,13 @@
 
     .coin-heads {
       background: linear-gradient(145deg, #fbbf24, #d97706);
-      color: #1e293b;
+      color: #18181b;
     }
 
     .coin-tails {
       background: linear-gradient(145deg, #38bdf8, #0284c7);
       border-color: #bae6fd;
-      color: #0f172a;
+      color: #141416;
       transform: rotateY(180deg);
     }
 
@@ -450,10 +452,55 @@
     }
 
     .btn-close-modal {
-      background: #334155;
+      background: #2c2c32;
       color: #f8fafc;
       padding: 12px;
       font-size: 14px;
+    }
+
+    /* FLOATING BACK TO TOP BUTTON */
+    .floating-top-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 250;
+      background: var(--primary-red);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+    }
+
+    .floating-top-btn.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .floating-top-btn:hover {
+      background: var(--primary-red-hover);
+    }
+
+    /* FOOTER */
+    .footer {
+      margin-top: 28px;
+      padding: 14px 4px 10px 4px;
+      border-top: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .copyright-text {
+      font-size: 12px;
+      color: var(--text-muted);
     }
   </style>
 </head>
@@ -465,7 +512,7 @@
           <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
         </div>
         <div>
-          <h1 class="header-title" id="eventTitle">Referee Scoring</h1>
+          <h1 class="header-title" id="eventTitle">Sanmina Plant 2 Pickleball Tournament 2027</h1>
           <div class="header-sub">Live Court Umpire Pad</div>
         </div>
       </div>
@@ -486,7 +533,17 @@
     </div>
 
     <div class="feedback-toast" id="feedbackToast"></div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="copyright-text">&copy; 2026 Sanmina Plant 2 Pickleball Club. All Rights Reserved.</div>
+    </footer>
   </div>
+
+  <!-- FLOATING BACK TO TOP BUTTON -->
+  <button type="button" class="floating-top-btn" id="floatingTopBtn" onclick="scrollToTop()" aria-label="Back to top">
+    ↑ Top
+  </button>
 
   <!-- COIN TOSS POPUP MODAL -->
   <div class="modal-backdrop" id="coinModal" onclick="handleBackdropClick(event)">
@@ -529,6 +586,23 @@
     const urlParams = new URLSearchParams(window.location.search);
     const initialCourt = Number(urlParams.get('court')) || 4;
     let selectedCourt = [4, 5, 6].includes(initialCourt) ? initialCourt : 4;
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateFloatingTopButton() {
+      const btn = document.getElementById('floatingTopBtn');
+      if (!btn) return;
+      if (window.scrollY > 220) {
+        btn.classList.add('visible');
+      } else {
+        btn.classList.remove('visible');
+      }
+    }
+
+    window.addEventListener('scroll', updateFloatingTopButton, { passive: true });
+    updateFloatingTopButton();
 
     function getLeftAndRightView(ac) {
       const swapped = Boolean(ac.swappedSides);
@@ -722,9 +796,7 @@
 
     function renderActiveCourt() {
       const card = document.getElementById('matchCard');
-      if (appState && appState.config && appState.config.title) {
-        document.getElementById('eventTitle').innerText = appState.config.title;
-      }
+      document.getElementById('eventTitle').innerText = 'Sanmina Plant 2 Pickleball Tournament 2027';
 
       if (!appState || !appState.configured) {
         card.innerHTML = `
