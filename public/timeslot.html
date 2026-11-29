@@ -404,10 +404,7 @@
     function renderAll() {
       if (!appState) return;
 
-      const title = (appState.config && appState.config.title)
-        ? appState.config.title
-        : 'Sanmina Plant 2 Pickleball tournament 2027';
-      document.getElementById('eventTitle').innerText = `${title} • Matches`;
+      document.getElementById('eventTitle').innerText = 'Sanmina Plant 2 Pickleball tournament 2027 • Matches';
 
       if (!appState.configured) {
         document.getElementById('unconfiguredBox').classList.remove('hidden');
