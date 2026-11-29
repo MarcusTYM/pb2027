@@ -635,10 +635,15 @@
         return;
       }
 
+      const winnerText = sA > sB
+        ? `${ac.teamAName} (${ac.pairA})`
+        : `${ac.teamBName} (${ac.pairB})`;
+
       const confirmed = confirm(
         `Submit final score for Court ${selectedCourt}?\n\n` +
         `${ac.teamAName} (${ac.pairA}): ${sA}\n` +
-        `${ac.teamBName} (${ac.pairB}): ${sB}`
+        `${ac.teamBName} (${ac.pairB}): ${sB}\n\n` +
+        `Winner: ${winnerText}`
       );
 
       if (confirmed) {
@@ -708,7 +713,7 @@
       coinFlipTimer = setTimeout(() => {
         isFlippingCoin = false;
         closeBtn.disabled = false;
-        flipBtn.disabled = true; // Remains locked until modal is closed and reopened
+        flipBtn.disabled = true;
         statusText.innerText = 'Coin toss complete (close to reset)';
         resultText.innerText = outcome === 'HEADS' ? '👑 RESULT: HEADS' : '🏓 RESULT: TAILS';
         choiceHint.innerText = 'Choose side or serve';
