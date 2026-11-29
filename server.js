@@ -146,7 +146,10 @@ function recalculateStandings() {
     let liveCount = 0;
 
     tie.subMatches.forEach(sm => {
-      // Sync latest team/pair names in case roster was edited
+      // Always keep subMatch A/B aligned with tie.teamAId / tie.teamBId
+      sm.teamAId = tie.teamAId;
+      sm.teamBId = tie.teamBId;
+
       const tA = teamStats[tie.teamAId];
       const tB = teamStats[tie.teamBId];
       if (tA) {
@@ -189,7 +192,7 @@ function recalculateStandings() {
       tie.status = 'completed';
       if (mWonA > mWonB) tie.winnerTeamId = tie.teamAId;
       else if (mWonB > mWonA) tie.winnerTeamId = tie.teamBId;
-      else tie.winnerTeamId = ptsA >= ptsB ? tie.teamAId : tie.teamBId; // Cumulative points fallback
+      else tie.winnerTeamId = ptsA >= ptsB ? tie.teamAId : tie.teamBId;
     } else if (completedCount > 0 || liveCount > 0) {
       tie.status = 'in_progress';
       tie.winnerTeamId = null;
@@ -198,7 +201,7 @@ function recalculateStandings() {
       tie.winnerTeamId = null;
     }
 
-    // Add to team aggregates
+    // Add to team aggregates (scoreA -> teamAId, scoreB -> teamBId)
     if (teamStats[tie.teamAId] && teamStats[tie.teamBId]) {
       teamStats[tie.teamAId].subWins += mWonA;
       teamStats[tie.teamAId].subLosses += mWonB;
@@ -228,6 +231,22 @@ function recalculateStandings() {
     ...t,
     pointsDiff: t.pointsFor - t.pointsAgainst
   }));
+}
+
+// Helper to get current left/right view for an active court
+function getCourtSides(ac) {
+  const swapped = Boolean(ac.swappedSides);
+  return {
+    swapped,
+    leftTeamId: swapped ? ac.teamBId : ac.teamAId,
+    leftTeamName: swapped ? ac.teamBName : ac.teamAName,
+    leftPair: swapped ? ac.pairB : ac.pairA,
+    leftScore: swapped ? Number(ac.scoreB || 0) : Number(ac.scoreA || 0),
+    rightTeamId: swapped ? ac.teamAId : ac.teamBId,
+    rightTeamName: swapped ? ac.teamAName : ac.teamBName,
+    rightPair: swapped ? ac.pairA : ac.pairB,
+    rightScore: swapped ? Number(ac.scoreA || 0) : Number(ac.scoreB || 0)
+  };
 }
 
 function broadcastState() {
@@ -289,7 +308,6 @@ io.on('connection', (socket) => {
       }
     });
 
-    // Update active courts display names
     Object.keys(state.activeCourts).forEach(cId => {
       const ac = state.activeCourts[cId];
       if (ac) {
@@ -320,7 +338,6 @@ io.on('connection', (socket) => {
     const sub = tie.subMatches.find(s => s.subId === subId);
     if (!sub) return callback?.({ ok: false, error: 'Match not found' });
 
-    // Free previous court if this sub-match was already on another court
     Object.keys(state.activeCourts).forEach(c => {
       if (state.activeCourts[c]?.subId === subId) {
         state.activeCourts[c] = null;
@@ -337,14 +354,15 @@ io.on('connection', (socket) => {
       round: tie.round,
       pairIndex: sub.pairIndex,
       pairLabel: sub.pairLabel,
-      teamAId: sub.teamAId,
-      teamBId: sub.teamBId,
-      teamAName: sub.teamAName,
-      teamBName: sub.teamBName,
+      teamAId: tie.teamAId,
+      teamBId: tie.teamBId,
+      teamAName: tie.teamAName,
+      teamBName: tie.teamBName,
       pairA: sub.pairA,
       pairB: sub.pairB,
-      scoreA: sub.scoreA || 0,
-      scoreB: sub.scoreB || 0,
+      scoreA: Number(sub.scoreA || 0),
+      scoreB: Number(sub.scoreB || 0),
+      swappedSides: false,
       isPaused: false,
       elapsedTime: 0,
       startedAt: Date.now()
@@ -355,12 +373,25 @@ io.on('connection', (socket) => {
   });
 
   // Live Score Update (Host or Referee)
-  socket.on('updateCourtScore', ({ courtId, scoreA, scoreB }) => {
+  // Supports either { courtId, scoreA, scoreB } (Team A / Team B) or { courtId, leftScore, rightScore }
+  socket.on('updateCourtScore', ({ courtId, scoreA, scoreB, leftScore, rightScore }) => {
     const ac = state.activeCourts[courtId];
     if (!ac) return;
 
-    ac.scoreA = Math.max(0, Number(scoreA));
-    ac.scoreB = Math.max(0, Number(scoreB));
+    if (typeof leftScore === 'number' || typeof rightScore === 'number') {
+      const nextLeft = Math.max(0, Number(leftScore ?? getCourtSides(ac).leftScore));
+      const nextRight = Math.max(0, Number(rightScore ?? getCourtSides(ac).rightScore));
+      if (ac.swappedSides) {
+        ac.scoreA = nextRight;
+        ac.scoreB = nextLeft;
+      } else {
+        ac.scoreA = nextLeft;
+        ac.scoreB = nextRight;
+      }
+    } else {
+      ac.scoreA = Math.max(0, Number(scoreA));
+      ac.scoreB = Math.max(0, Number(scoreB));
+    }
 
     const tie = state.ties.find(t => t.id === ac.tieId);
     const sub = tie?.subMatches.find(s => s.subId === ac.subId);
@@ -369,28 +400,25 @@ io.on('connection', (socket) => {
       sub.scoreB = ac.scoreB;
     }
 
+    const sides = getCourtSides(ac);
     recalculateStandings();
     saveState();
-    io.emit('scoreUpdated', { courtId: Number(courtId), scoreA: ac.scoreA, scoreB: ac.scoreB });
+    io.emit('scoreUpdated', {
+      courtId: Number(courtId),
+      scoreA: ac.scoreA,
+      scoreB: ac.scoreB,
+      leftScore: sides.leftScore,
+      rightScore: sides.rightScore
+    });
     io.emit('stateUpdated', state);
   });
 
-  // Swap Left/Right Sides (Teams, Pairs, and Scores) on Active Court
+  // Swap Left/Right Sides on Active Court without mixing up Team A / Team B scores
   socket.on('swapCourtSides', ({ courtId }) => {
     const ac = state.activeCourts[courtId];
     if (!ac) return;
 
-    [ac.teamAId, ac.teamBId] = [ac.teamBId, ac.teamAId];
-    [ac.teamAName, ac.teamBName] = [ac.teamBName, ac.teamAName];
-    [ac.pairA, ac.pairB] = [ac.pairB, ac.pairA];
-    [ac.scoreA, ac.scoreB] = [ac.scoreB, ac.scoreA];
-
-    const tie = state.ties.find(t => t.id === ac.tieId);
-    const sub = tie?.subMatches.find(s => s.subId === ac.subId);
-    if (sub) {
-      [sub.pairA, sub.pairB] = [sub.pairB, sub.pairA];
-      [sub.scoreA, sub.scoreB] = [sub.scoreB, sub.scoreA];
-    }
+    ac.swappedSides = !ac.swappedSides;
 
     recalculateStandings();
     saveState();
@@ -429,8 +457,8 @@ io.on('connection', (socket) => {
     const tie = state.ties.find(t => t.id === ac.tieId);
     const sub = tie?.subMatches.find(s => s.subId === ac.subId);
     if (sub) {
-      sub.scoreA = ac.scoreA;
-      sub.scoreB = ac.scoreB;
+      sub.scoreA = Number(ac.scoreA || 0);
+      sub.scoreB = Number(ac.scoreB || 0);
       sub.status = 'completed';
       sub.courtId = null;
       sub.duration = `${mins} mins`;
@@ -468,7 +496,6 @@ io.on('connection', (socket) => {
     sub.scoreB = Math.max(0, Number(scoreB));
     sub.status = status;
 
-    // Sync if currently live on court
     Object.keys(state.activeCourts).forEach(cId => {
       if (state.activeCourts[cId]?.subId === subId) {
         if (status === 'completed' || status === 'pending') {

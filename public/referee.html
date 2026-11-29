@@ -425,8 +425,15 @@
       font-weight: 900;
       letter-spacing: 0.8px;
       min-height: 28px;
-      margin-bottom: 16px;
       color: #fbbf24;
+    }
+
+    .coin-choice-hint {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      min-height: 20px;
+      margin: 6px 0 16px 0;
     }
 
     .coin-actions {
@@ -501,6 +508,7 @@
       </div>
 
       <div class="coin-result" id="coinResultText"></div>
+      <div class="coin-choice-hint" id="coinChoiceHint"></div>
 
       <div class="coin-actions">
         <button class="btn-flip" id="btnFlipCoin" onclick="startCoinFlip()">Flip Coin</button>
@@ -514,13 +522,25 @@
     const socket = io();
     let appState = null;
 
-    // Coin toss lock state
     let isFlippingCoin = false;
+    let hasFlippedThisSession = false;
     let coinFlipTimer = null;
 
     const urlParams = new URLSearchParams(window.location.search);
     const initialCourt = Number(urlParams.get('court')) || 4;
     let selectedCourt = [4, 5, 6].includes(initialCourt) ? initialCourt : 4;
+
+    function getLeftAndRightView(ac) {
+      const swapped = Boolean(ac.swappedSides);
+      return {
+        leftTeamName: swapped ? ac.teamBName : ac.teamAName,
+        leftPair: swapped ? ac.pairB : ac.pairA,
+        leftScore: swapped ? Number(ac.scoreB || 0) : Number(ac.scoreA || 0),
+        rightTeamName: swapped ? ac.teamAName : ac.teamBName,
+        rightPair: swapped ? ac.pairA : ac.pairB,
+        rightScore: swapped ? Number(ac.scoreA || 0) : Number(ac.scoreB || 0)
+      };
+    }
 
     function showToast(msg, isError = false) {
       const el = document.getElementById('feedbackToast');
@@ -562,20 +582,27 @@
       const ac = appState && appState.activeCourts ? appState.activeCourts[selectedCourt] : null;
       if (!ac) return;
 
-      const nextA = side === 'A' ? Math.max(0, Number(ac.scoreA || 0) + delta) : Number(ac.scoreA || 0);
-      const nextB = side === 'B' ? Math.max(0, Number(ac.scoreB || 0) + delta) : Number(ac.scoreB || 0);
+      const view = getLeftAndRightView(ac);
+      const nextLeft = side === 'LEFT' ? Math.max(0, view.leftScore + delta) : view.leftScore;
+      const nextRight = side === 'RIGHT' ? Math.max(0, view.rightScore + delta) : view.rightScore;
 
-      ac.scoreA = nextA;
-      ac.scoreB = nextB;
-      const elA = document.getElementById('refScoreA');
-      const elB = document.getElementById('refScoreB');
-      if (elA) elA.innerText = nextA;
-      if (elB) elB.innerText = nextB;
+      if (ac.swappedSides) {
+        ac.scoreA = nextRight;
+        ac.scoreB = nextLeft;
+      } else {
+        ac.scoreA = nextLeft;
+        ac.scoreB = nextRight;
+      }
+
+      const elLeft = document.getElementById('refScoreLeft');
+      const elRight = document.getElementById('refScoreRight');
+      if (elLeft) elLeft.innerText = nextLeft;
+      if (elRight) elRight.innerText = nextRight;
 
       socket.emit('updateCourtScore', {
         courtId: Number(selectedCourt),
-        scoreA: nextA,
-        scoreB: nextB
+        leftScore: nextLeft,
+        rightScore: nextRight
       });
     }
 
@@ -583,14 +610,10 @@
       const ac = appState && appState.activeCourts ? appState.activeCourts[selectedCourt] : null;
       if (!ac) return;
 
-      [ac.teamAId, ac.teamBId] = [ac.teamBId, ac.teamAId];
-      [ac.teamAName, ac.teamBName] = [ac.teamBName, ac.teamAName];
-      [ac.pairA, ac.pairB] = [ac.pairB, ac.pairA];
-      [ac.scoreA, ac.scoreB] = [ac.scoreB, ac.scoreA];
-
+      ac.swappedSides = !ac.swappedSides;
       renderActiveCourt();
       socket.emit('swapCourtSides', { courtId: Number(selectedCourt) });
-      showToast('Swapped sides & scores');
+      showToast('Swapped sides');
     }
 
     function toggleTimer() {
@@ -627,9 +650,11 @@
     /* COIN TOSS CONTROLS */
     function openCoinModal() {
       if (isFlippingCoin) return;
+      hasFlippedThisSession = false;
       const coin = document.getElementById('coinEl');
       coin.className = 'coin';
       document.getElementById('coinResultText').innerText = '';
+      document.getElementById('coinChoiceHint').innerText = '';
       document.getElementById('coinStatusText').innerText = 'Tap Flip Coin to start a 3-second toss';
       document.getElementById('btnFlipCoin').disabled = false;
       document.getElementById('btnCloseCoin').disabled = false;
@@ -637,7 +662,6 @@
     }
 
     function closeCoinModal() {
-      // Prevent closing while coin is actively flipping
       if (isFlippingCoin) return;
       document.getElementById('coinModal').classList.remove('open');
     }
@@ -656,21 +680,24 @@
     });
 
     function startCoinFlip() {
-      if (isFlippingCoin) return;
+      if (isFlippingCoin || hasFlippedThisSession) return;
 
       isFlippingCoin = true;
+      hasFlippedThisSession = true;
+
       const coin = document.getElementById('coinEl');
       const flipBtn = document.getElementById('btnFlipCoin');
       const closeBtn = document.getElementById('btnCloseCoin');
       const statusText = document.getElementById('coinStatusText');
       const resultText = document.getElementById('coinResultText');
+      const choiceHint = document.getElementById('coinChoiceHint');
 
       flipBtn.disabled = true;
       closeBtn.disabled = true;
       resultText.innerText = '';
+      choiceHint.innerText = '';
       statusText.innerText = 'Flipping coin... please wait (3s)';
 
-      // Reset animation cleanly before starting a 3-second spin
       coin.className = 'coin';
       void coin.offsetWidth;
 
@@ -680,10 +707,11 @@
       clearTimeout(coinFlipTimer);
       coinFlipTimer = setTimeout(() => {
         isFlippingCoin = false;
-        flipBtn.disabled = false;
         closeBtn.disabled = false;
-        statusText.innerText = 'Coin toss complete';
+        flipBtn.disabled = true; // Remains locked until modal is closed and reopened
+        statusText.innerText = 'Coin toss complete (close to reset)';
         resultText.innerText = outcome === 'HEADS' ? '👑 RESULT: HEADS' : '🏓 RESULT: TAILS';
+        choiceHint.innerText = 'Choose side or serve';
       }, 3000);
     }
 
@@ -713,6 +741,7 @@
         return;
       }
 
+      const view = getLeftAndRightView(ac);
       const tied = Number(ac.scoreA || 0) === Number(ac.scoreB || 0);
 
       card.innerHTML = `
@@ -724,25 +753,25 @@
         <div class="teams-grid">
           <div class="side-panel">
             <div>
-              <div class="team-label">${ac.teamAName}</div>
-              <div class="pair-label">${formatPairDisplay(ac.pairA)}</div>
+              <div class="team-label">${view.leftTeamName}</div>
+              <div class="pair-label">${formatPairDisplay(view.leftPair)}</div>
             </div>
-            <div class="score-readout" id="refScoreA">${Number(ac.scoreA || 0)}</div>
+            <div class="score-readout" id="refScoreLeft">${view.leftScore}</div>
             <div class="score-controls">
-              <button class="btn-minus" onclick="adjustScore('A', -1)" aria-label="Decrease score A">−</button>
-              <button class="btn-plus" onclick="adjustScore('A', 1)" aria-label="Increase score A">+1</button>
+              <button class="btn-minus" onclick="adjustScore('LEFT', -1)" aria-label="Decrease left score">−</button>
+              <button class="btn-plus" onclick="adjustScore('LEFT', 1)" aria-label="Increase left score">+1</button>
             </div>
           </div>
 
           <div class="side-panel">
             <div>
-              <div class="team-label">${ac.teamBName}</div>
-              <div class="pair-label">${formatPairDisplay(ac.pairB)}</div>
+              <div class="team-label">${view.rightTeamName}</div>
+              <div class="pair-label">${formatPairDisplay(view.rightPair)}</div>
             </div>
-            <div class="score-readout" id="refScoreB">${Number(ac.scoreB || 0)}</div>
+            <div class="score-readout" id="refScoreRight">${view.rightScore}</div>
             <div class="score-controls">
-              <button class="btn-minus" onclick="adjustScore('B', -1)" aria-label="Decrease score B">−</button>
-              <button class="btn-plus" onclick="adjustScore('B', 1)" aria-label="Increase score B">+1</button>
+              <button class="btn-minus" onclick="adjustScore('RIGHT', -1)" aria-label="Decrease right score">−</button>
+              <button class="btn-plus" onclick="adjustScore('RIGHT', 1)" aria-label="Increase right score">+1</button>
             </div>
           </div>
         </div>
@@ -805,16 +834,18 @@
       renderActiveCourt();
     });
 
-    socket.on('scoreUpdated', ({ courtId, scoreA, scoreB }) => {
+    socket.on('scoreUpdated', ({ courtId, scoreA, scoreB, leftScore, rightScore }) => {
       if (Number(courtId) !== Number(selectedCourt)) return;
-      if (appState && appState.activeCourts && appState.activeCourts[courtId]) {
-        appState.activeCourts[courtId].scoreA = scoreA;
-        appState.activeCourts[courtId].scoreB = scoreB;
+      const ac = appState && appState.activeCourts ? appState.activeCourts[courtId] : null;
+      if (ac) {
+        ac.scoreA = scoreA;
+        ac.scoreB = scoreB;
+        const view = getLeftAndRightView(ac);
+        const elLeft = document.getElementById('refScoreLeft');
+        const elRight = document.getElementById('refScoreRight');
+        if (elLeft) elLeft.innerText = typeof leftScore === 'number' ? leftScore : view.leftScore;
+        if (elRight) elRight.innerText = typeof rightScore === 'number' ? rightScore : view.rightScore;
       }
-      const elA = document.getElementById('refScoreA');
-      const elB = document.getElementById('refScoreB');
-      if (elA) elA.innerText = scoreA;
-      if (elB) elB.innerText = scoreB;
       renderActiveCourt();
     });
   </script>
