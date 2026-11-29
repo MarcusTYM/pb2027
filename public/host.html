@@ -173,7 +173,7 @@
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 14px;
     }
 
@@ -300,7 +300,62 @@
       font-weight: 800;
     }
 
-    .big-num { font-size: 24px; color: var(--green); }
+    .big-num { font-size: 24px; color: var(--green); font-variant-numeric: tabular-nums; }
+
+    .score-adjust-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .side-adj-box {
+      background: var(--dark-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .side-adj-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .adj-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 6px;
+    }
+
+    .btn-adj-minus {
+      background: #2c2c32;
+      color: #f8fafc;
+      border: 1px solid #3f3f46;
+      padding: 7px 0;
+      font-size: 14px;
+      border-radius: 7px;
+    }
+
+    .btn-adj-plus {
+      background: var(--green);
+      color: #052e16;
+      padding: 7px 0;
+      font-size: 14px;
+      border-radius: 7px;
+    }
+
+    .court-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
     /* TIES LIST */
     .ties-grid {
@@ -780,6 +835,32 @@
       });
     }
 
+    function adjustHostScore(courtId, side, delta) {
+      const ac = appState && appState.activeCourts ? appState.activeCourts[courtId] : null;
+      if (!ac) return;
+
+      const nextA = side === 'A' ? Math.max(0, Number(ac.scoreA || 0) + delta) : Number(ac.scoreA || 0);
+      const nextB = side === 'B' ? Math.max(0, Number(ac.scoreB || 0) + delta) : Number(ac.scoreB || 0);
+
+      ac.scoreA = nextA;
+      ac.scoreB = nextB;
+
+      const sa = document.getElementById(`host-sa-${courtId}`);
+      const sb = document.getElementById(`host-sb-${courtId}`);
+      if (sa) sa.innerText = nextA;
+      if (sb) sb.innerText = nextB;
+
+      socket.emit('updateCourtScore', {
+        courtId: Number(courtId),
+        scoreA: nextA,
+        scoreB: nextB
+      });
+    }
+
+    function toggleHostTimer(courtId) {
+      socket.emit('toggleCourtTimer', { courtId: Number(courtId) });
+    }
+
     function clearCourtAssignment(courtId) {
       if (!confirm(`Clear active match on Court ${courtId}?`)) return;
       socket.emit('clearCourt', { pin: hostPin, courtId: Number(courtId) });
@@ -818,7 +899,7 @@
                 <span class="court-title">Court ${cId}</span>
                 <span style="font-size:11px; color:var(--green); font-weight:800;">AVAILABLE</span>
               </div>
-              <div style="text-align:center; padding: 20px 8px; color: var(--text-muted); font-size: 12px;">
+              <div style="text-align:center; padding: 24px 8px; color: var(--text-muted); font-size: 12px;">
                 Use <strong>C${cId}</strong> on any tie match below to send to court.
               </div>
             </div>`;
@@ -831,19 +912,43 @@
               <span class="court-timer" id="host-timer-${cId}">⏱ 00:00</span>
             </div>
             <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Round ${ac.round} • Tie ${ac.tieId}</div>
+
             <div class="live-score-box">
-              <div style="max-width:42%;">
+              <div style="max-width:40%;">
                 <div style="font-size:11px; color:#f87171;">${ac.teamAName}</div>
                 <div style="font-size:12px;">${ac.pairA}</div>
               </div>
               <div class="big-num"><span id="host-sa-${cId}">${ac.scoreA}</span> - <span id="host-sb-${cId}">${ac.scoreB}</span></div>
-              <div style="max-width:42%; text-align:right;">
+              <div style="max-width:40%; text-align:right;">
                 <div style="font-size:11px; color:#f87171;">${ac.teamBName}</div>
                 <div style="font-size:12px;">${ac.pairB}</div>
               </div>
             </div>
-            <div class="btn-row" style="margin-top:8px;">
-              <button class="btn-gray" style="flex:1;" onclick="clearCourtAssignment(${cId})">Clear Court</button>
+
+            <div class="score-adjust-grid">
+              <div class="side-adj-box">
+                <div class="side-adj-label">${ac.teamAName} (${ac.pairA})</div>
+                <div class="adj-btn-row">
+                  <button type="button" class="btn-adj-minus" onclick="adjustHostScore(${cId}, 'A', -1)">−</button>
+                  <button type="button" class="btn-adj-plus" onclick="adjustHostScore(${cId}, 'A', 1)">+1</button>
+                </div>
+              </div>
+              <div class="side-adj-box">
+                <div class="side-adj-label">${ac.teamBName} (${ac.pairB})</div>
+                <div class="adj-btn-row">
+                  <button type="button" class="btn-adj-minus" onclick="adjustHostScore(${cId}, 'B', -1)">−</button>
+                  <button type="button" class="btn-adj-plus" onclick="adjustHostScore(${cId}, 'B', 1)">+1</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="court-action-row">
+              <button type="button" class="btn-amber" onclick="toggleHostTimer(${cId})">
+                ${ac.isPaused ? '▶ Resume' : '⏸ Pause'}
+              </button>
+              <button type="button" class="btn-gray" onclick="clearCourtAssignment(${cId})">
+                Clear Court
+              </button>
             </div>
           </div>`;
       }).join('');
